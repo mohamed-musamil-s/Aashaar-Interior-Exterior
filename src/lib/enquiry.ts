@@ -26,3 +26,16 @@ export function composeEnquiry(data: FormData) {
   ]
   return ['Hello Aashaar, I would like a quote.', '', ...lines.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].join('\n')
 }
+
+/** The same for the feedback form on the About page. */
+export function composeFeedback(data: FormData) {
+  const get = (key: string) => String(data.get(key) ?? '').trim()
+  const work = data.getAll('work').join(', ')
+  return [
+    'Hello Aashaar, here is my feedback.',
+    '',
+    `Name: ${get('name')}`,
+    ...(work ? [`Work done: ${work}`] : []),
+    `Feedback: ${get('feedback')}`,
+  ].join('\n')
+}

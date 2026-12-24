@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
     ? undefined
     : async () => [
         { source: '/index.html', destination: '/', permanent: true },
-        { source: '/about.html', destination: '/#about', permanent: true },
+        { source: '/about.html', destination: '/about', permanent: true },
         { source: '/products.html', destination: '/#products', permanent: true },
         { source: '/works.html', destination: '/works', permanent: true },
         { source: '/gallery.html', destination: '/works#gallery', permanent: true },

@@ -4,7 +4,6 @@ import sharp from 'sharp'
 
 const WIDTHS = [128, 256, 384, 512, 640, 800, 960, 1280, 1920] // must match next.config.ts
 const MOVED = {
-  about: '/#about',
   products: '/#products',
   gallery: '/works#gallery',
   service: '/services',
@@ -33,6 +32,6 @@ await Promise.all(
 )
 
 // The build writes both works.html and a works folder, so /works/ needs the page too
-await Promise.all(['works', 'services', 'contact'].map((name) => copyFile(`out/${name}.html`, `out/${name}/index.html`)))
+await Promise.all(['about', 'works', 'services', 'contact'].map((name) => copyFile(`out/${name}.html`, `out/${name}/index.html`)))
 
 console.log(`${photos.length} photos in ${WIDTHS.length} widths, ${Object.keys(MOVED).length} old addresses`)

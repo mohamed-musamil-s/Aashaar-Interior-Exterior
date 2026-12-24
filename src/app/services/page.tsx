@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { PaintTypes } from '@/components/services/PaintTypes'
+import { Process } from '@/components/services/Process'
 import { SectionLinks } from '@/components/services/SectionLinks'
+import { Standards } from '@/components/services/Standards'
 import { Wallpaper } from '@/components/services/Wallpaper'
 import { WallPainting } from '@/components/services/WallPainting'
 import { Waterproofing } from '@/components/services/Waterproofing'
@@ -28,12 +30,17 @@ export default function ServicesPage() {
           <ButtonLink href="/contact#quote">Get a Quote</ButtonLink>
         </div>
       </PageHero>
-      <SectionLinks />
-      <PaintTypes />
-      <WallPainting />
-      <WoodFinishes />
-      <Waterproofing />
-      <Wallpaper />
+      {/* The sticky links leave the screen where this block ends */}
+      <div>
+        <SectionLinks />
+        <PaintTypes />
+        <WallPainting />
+        <WoodFinishes />
+        <Waterproofing />
+        <Wallpaper />
+      </div>
+      <Standards />
+      <Process />
       <CallToAction
         heading={<RiseHeading before="Get a quote with" strong="expert advice" />}
         text="Looking for quality and affordable painting services and interiors for your next project? Let us know."

@@ -5,6 +5,7 @@
 @import '../styles/home.css' layer(components);
 @import '../styles/scenes.css' layer(components);
 @import '../styles/inner.css' layer(components);
+@import '../styles/about.css' layer(components);
 @import '../styles/motion.css' layer(components);
 @import '../styles/responsive.css' layer(components);
 

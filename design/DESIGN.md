@@ -7,12 +7,13 @@ After changing either, run `node design/preview/build.mjs`.
 
 ## Page and section inventory
 
-| Page | Sections in the preview | Found on aashaar.in |
-|---|---|---|
-| Home | Special offer, hero, about, vision and mission, why choose us (security, quality, efficiency), services offered, products offered, benefits, customers, call to action, footer | All sections; the offer text comes from the site's pop-up |
-| Works | Mini hero, three before and after sliders, gallery with project and media filters, call to action, footer | 17 photos and 2 videos, all kept |
-| Services | Mini hero, types of paints, interior and exterior, wooden surface (10 finishes), waterproofing (6 methods), wallpaper, call to action, footer | All five sections |
-| Contact | Mini hero, contact information, enquiry form, 9 FAQs, footer | All; the form gains service, place and area |
+| Page     | Sections in the preview                                                                                                                                                        | Found on aashaar.in                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Home     | Special offer, hero, about, vision and mission, why choose us (security, quality, efficiency), services offered, products offered, benefits, customers, call to action, footer | All sections; the offer text comes from the site's pop-up |
+| Works    | Mini hero, three before and after sliders, gallery with project and media filters, call to action, footer                                                                      | 17 photos and 2 videos, all kept                          |
+| About    | See "About page" below                                                                                                                                                         | Brochure, flyer, FAQs                                     |
+| Services | Mini hero, types of paints, interior and exterior, wooden surface (10 finishes), waterproofing (6 methods), wallpaper, call to action, footer                                  | All five sections                                         |
+| Contact  | Mini hero, contact information, enquiry form, 9 FAQs, footer                                                                                                                   | All; the form gains service, place and area               |
 
 ## What follows Sisu Painting
 
@@ -24,13 +25,13 @@ What is Aashaar's own: logo, colours, words, photos, paint artwork, before and a
 
 ## Design system
 
-| Token | Value | Use |
-|---|---|---|
-| Ink | `#11284b` | Headings, dark sections (logo blue, darkened) |
-| Blue | `#2a62ab` | Main colour: buttons, key phrases (logo's first letters) |
-| Amber | `#f5a930` | Accent: offer, highlights (logo's last letters) |
-| Paper | `#f5f4ef` | Soft section background |
-| White | `#ffffff` | Base, cards, menu bar |
+| Token | Value     | Use                                                      |
+| ----- | --------- | -------------------------------------------------------- |
+| Ink   | `#11284b` | Headings, dark sections (logo blue, darkened)            |
+| Blue  | `#2a62ab` | Main colour: buttons, key phrases (logo's first letters) |
+| Amber | `#f5a930` | Accent: offer, highlights (logo's last letters)          |
+| Paper | `#f5f4ef` | Soft section background                                  |
+| White | `#ffffff` | Base, cards, menu bar                                    |
 
 Type: Poppins, already used by both sites. H1 42 to 80 px, H2 32 to 60 px, H3 22 to 30 px, body 17 px.
 Grid: 1440 px maximum, 60 px side margins, 24 px gaps. Layouts change at 1000 px and 640 px.
@@ -38,14 +39,14 @@ The logo always sits on white or paper, because its black letters would disappea
 
 ## Motion
 
-| Piece | Tool planned for the build |
-|---|---|
-| Logo: each A is painted, the arrow shoots up, letters rise. Plays on first visit, in the footer, and on hover the arrow shoots off and back while the letters ripple. Drawn as vector shapes traced over the original (asked for on 2026-12-25); the finished shapes show once it ends | Anime.js |
-| Hero photos rolled on in four paint passes, slight pointer depth | Three.js |
-| Headings, photo wipes, parallax, counters, 3D card tilt, magnetic buttons | Motion |
-| Page change: the new page wipes up like a coat of paint | Browser view transitions |
+| Piece                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Tool planned for the build                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Logo: each A is painted, the arrow shoots up, letters rise. Plays on first visit, in the footer, and on hover the arrow shoots off and back while the letters ripple. Drawn as vector shapes traced over the original (asked for on 2026-12-25); the finished shapes show once it ends                                                                                                                                                                                     | Anime.js                                                          |
+| Hero photos rolled on in four paint passes, slight pointer depth                                                                                                                                                                                                                                                                                                                                                                                                           | Three.js                                                          |
+| Headings, photo wipes, parallax, counters, 3D card tilt, magnetic buttons                                                                                                                                                                                                                                                                                                                                                                                                  | Motion                                                            |
+| Page change: the new page wipes up like a coat of paint                                                                                                                                                                                                                                                                                                                                                                                                                    | Browser view transitions                                          |
 | Cursor: a small paintbrush that becomes the right tool for what is under it: a roller while painting, a ring on links and buttons, a colour picker on photos, and a hand, cloth, magnifier or arrow with a short label where something can be dragged, polished, opened or moved on. Clicking splashes paint. It leaves a thin line of paint when moved and a broad one when dragged, in six colours sampled from the logo. Mouse only; no paint when reduced motion is on | Small custom script and a canvas (`Cursor.tsx`, `paint-trail.ts`) |
-| Small-screen menu: a card unrolls below the bar, with photo shortcuts to each service. Phones also have a tab bar with WhatsApp in the middle | CSS (`MobileMenu.tsx`, `TabBar.tsx`) |
+| Small screens: the top bar runs edge to edge with a smaller logo and an icon-only menu button. The menu unrolls out of the bar, with photo shortcuts to each service. Phones also have a tab bar with WhatsApp in the middle. It hides while the page scrolls and returns half a second after it stops. Phone text is about 6% smaller                                                                                                                                     | CSS (`MobileMenu.tsx`, `TabBar.tsx`)                              |
 
 With reduced motion switched on, everything is shown at once and the slides do not advance.
 
@@ -95,3 +96,20 @@ Asked for by the user. These replace the About Us, Vision and Mission, and Why C
 - **Why Choose Us:** three painted boards that slide open. Security is masked off with tape, Quality is polished from raw wood, Efficiency is uncovered by five columns at once.
 - **FAQs:** a wall of paint shade cards. Picking a question spreads its colour over the wall with the answer on it.
 - **Five seconds:** staying on any section for five seconds starts its effect (`src/lib/dwell.ts`). It waits while someone scrolls, types, selects text or has a pop-up open, and never runs with reduced motion.
+
+## About page, 25 Dec 2026
+
+Asked for by the user, in addition to About Us on Home. The menu now opens this page. Its text comes from the company brochure and flyer in the gallery, the FAQs and the user.
+
+- **Opening:** finished work seen through the peaks of the logo.
+- **What We Stand For:** the user's quote, word for word, lit up by scrolling. Below it, four values as tins that fill with paint.
+- **Our Story:** a shop sign on which "Quest Home Solutions" is rolled over and the Aashaar logo appears.
+- **Vision and Mission:** one wall in two colours.
+- **How We Work:** a damaged wall goes through the seven steps from the FAQs, by itself or one step at a time. The user asked for every action to look real, so this is a 3D room (`src/components/about/wall/`): tape and film come off a roll, dust sheets fall over the furniture, a scraper opens the cracks, a knife fills them, sanding makes dust, and a roller lays paint exactly where it has been. Then the tape is peeled off and the sheets are pulled away. It takes 33 seconds and can be paused. Without script or WebGL there is a picture of the finished wall, made from the same scene (`wall-done.webp`).
+- **Our Promise:** eight promises along a tape measure that scrolling pulls out.
+- **What We Do:** the full list from the brochure. Micro topping and sports flooring have drawings, because there are no photos of them.
+- **Feedback:** each review in full with its key words marked, then a form that visitors send from their own WhatsApp or email.
+
+The Services page gained **Our Standards** and **Our Process**, modelled on screenshots the user sent of other painters' sites. The wording is Aashaar's own facts, not theirs.
+
+To confirm with the client: micro topping and sports flooring are still offered, and the four process steps match how a job runs.

@@ -1,0 +1,1075 @@
+/* About page. Opening: real work seen through the peaks of the logo */
+.au-hero {
+  padding-bottom: 0;
+}
+.au-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: end;
+}
+.au-hero-in > div:first-child {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(2.5rem, 7svh, 5.5rem);
+}
+/* The whole opening fits in the window, under the offer and the menu bar */
+@media (min-width: 1001px) {
+  .au-hero {
+    padding-top: 7.75rem;
+  }
+  .au-hero .au-peaks {
+    height: clamp(19rem, 100svh - 10.5rem, 46rem);
+  }
+  .au-hero .proof {
+    margin-top: clamp(1.25rem, 4.4svh, 2.75rem);
+  }
+  .au-hero h1 {
+    white-space: nowrap; /* its end may pass over the foot of the first peak */
+  }
+}
+.au-peaks {
+  position: relative;
+  height: clamp(22rem, 74svh, 46rem);
+  margin-right: calc(var(--spacing-side) * -0.6);
+}
+.au-peaks > * {
+  --peak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100 43 7Q50 -6 57 7L100 100Z'/%3E%3C/svg%3E");
+  position: absolute;
+  bottom: 0;
+  overflow: hidden;
+  -webkit-mask: var(--peak) 0 0/100% 100% no-repeat;
+  mask: var(--peak) 0 0/100% 100% no-repeat;
+}
+.au-peaks img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Left, middle and right photos, with a plain peak behind each side as in the logo */
+.au-peaks > :nth-child(1) {
+  left: -2%;
+  width: 62%;
+  height: 74%;
+  background: var(--color-blue);
+}
+.au-peaks > :nth-child(2) {
+  left: -8%;
+  width: 60%;
+  height: 58%;
+}
+.au-peaks > :nth-child(3) {
+  left: 17%;
+  width: 72%;
+  height: 100%;
+  z-index: 1;
+}
+.au-peaks > :nth-child(4) {
+  right: -6%;
+  width: 60%;
+  height: 72%;
+  background: var(--color-amber);
+}
+.au-peaks > :nth-child(5) {
+  right: -12%;
+  width: 58%;
+  height: 54%;
+  z-index: 2;
+}
+.au-peaks > :nth-child(2) {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .au-peaks > * {
+    animation: peak 1.1s calc(0.08s * var(--n, 0)) var(--ease-paint) backwards;
+  }
+  .au-peaks > :nth-child(3) {
+    --n: 1;
+  }
+  .au-peaks > :nth-child(2) {
+    --n: 2;
+  }
+  .au-peaks > :nth-child(4) {
+    --n: 3;
+  }
+  .au-peaks > :nth-child(5) {
+    --n: 4;
+  }
+  .intro-on:not(.opening) .au-peaks > * {
+    animation-play-state: paused;
+  }
+}
+@keyframes peak {
+  from {
+    transform: translateY(101%);
+  }
+}
+
+/* What we stand for: words lit one by one, then four tins of paint */
+.au-values blockquote {
+  max-width: 21em;
+  color: #fff;
+  font-size: clamp(1.75rem, 4.3vw, 4rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.045em;
+}
+.au-values blockquote mark {
+  color: inherit;
+  padding: 0 0.14em 0.03em;
+  margin-inline: -0.06em;
+  border-radius: 0.12em;
+  background: linear-gradient(var(--color-amber), var(--color-amber)) 0 62%/0 84% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-size 0.8s var(--ease-paint),
+    color 0.3s;
+}
+.au-values blockquote [data-lit] {
+  color: #fff;
+}
+.au-values blockquote mark[data-lit],
+html:not(.js) .au-values mark {
+  color: var(--color-ink);
+  background-size: 100% 84%;
+}
+.au-values blockquote span {
+  transition: color 0.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .au-values blockquote :is(span, mark):not([data-lit]) {
+    color: rgb(255 255 255/0.42);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-values blockquote mark {
+    color: var(--color-ink);
+    background-size: 100% 84%;
+  }
+}
+.au-values h2 {
+  margin-top: clamp(3.5rem, 8vw, 7.5rem);
+}
+.au-values ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: clamp(4rem, 6vw, 5.5rem);
+}
+.au-values li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 21rem;
+  padding: 4.25rem 1.75rem 3.25rem;
+  text-align: center;
+  color: var(--color-text);
+}
+/* The tin: a barrel with paint inside */
+.au-values li i {
+  --tin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M11 4Q50 -3.5 89 4 95 5.5 96 11 103.5 50 96 89 95 94.5 89 96 50 103.5 11 96 5 94.5 4 89 -3.5 50 4 11 5 5.5 11 4Z'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #fff;
+  -webkit-mask: var(--tin) 0 0/100% 100% no-repeat;
+  mask: var(--tin) 0 0/100% 100% no-repeat;
+}
+.au-values li i::before {
+  content: '';
+  position: absolute;
+  left: -100%;
+  width: 300%;
+  top: 0;
+  height: 120%;
+  background: var(--fill, color-mix(in srgb, var(--color-blue) 28%, white));
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q50 -10 100 10T200 10V20H0Z'/%3E%3C/svg%3E")
+      0 0/33.34% 1.5rem repeat-x,
+    linear-gradient(#000, #000) 0 1.4375rem/100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q50 -10 100 10T200 10V20H0Z'/%3E%3C/svg%3E")
+      0 0/33.34% 1.5rem repeat-x,
+    linear-gradient(#000, #000) 0 1.4375rem/100% 100% no-repeat;
+  transform: translate(0, 70%);
+  transition: transform 1.6s var(--ease-paint);
+}
+.au-values li:nth-child(even) {
+  --fill: var(--color-amber);
+}
+.au-values [data-full] i::before {
+  transform: translate(33.3%, -4%);
+}
+@media (hover: hover) {
+  .au-values li:hover i::before {
+    transform: translate(33.3%, -4%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .au-values ul:not([data-on]) li i::before {
+    transform: translate(-33.3%, 100%);
+  }
+}
+.au-values li svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -42%);
+  width: 5rem;
+  height: 5rem;
+  padding: 1.125rem;
+  border-radius: 50%;
+  background: var(--color-blue);
+  color: #fff;
+  box-shadow: 0 0 0 0.5rem var(--color-ink);
+}
+.au-values li:nth-child(even) svg {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+.au-values li h3 {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1.75vw, 1.65rem);
+  margin-bottom: 0.75rem;
+}
+
+/* Our story: the old sign is painted over and the new name takes its place */
+.au-story-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 0 clamp(2rem, 6vw, 6.5rem);
+}
+.au-story-head {
+  grid-column: 1/-1;
+  margin-bottom: clamp(1.75rem, 4vw, 3.5rem);
+}
+.au-story-head h2 {
+  max-width: 13em;
+}
+.au-sign {
+  position: sticky;
+  top: 7rem;
+  height: min(36rem, 100svh - 9rem);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+}
+.au-sign::before,
+.au-sign::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s;
+}
+/* Plaster lines on the shop wall */
+.au-sign::before {
+  background: repeating-linear-gradient(rgb(255 255 255/0.05) 0 1px, transparent 0 2.75rem);
+}
+/* The light the two lamps throw */
+.au-sign::after {
+  opacity: 0;
+  background:
+    radial-gradient(60% 75% at 28% 18%, rgb(245 169 48/0.55), transparent 70%),
+    radial-gradient(60% 75% at 72% 18%, rgb(245 169 48/0.55), transparent 70%);
+}
+.au-sign[data-lit]::after {
+  opacity: 1;
+}
+.au-board {
+  position: relative;
+  z-index: 1;
+  width: 82%;
+  aspect-ratio: 1.62;
+  background: color-mix(in srgb, var(--color-amber) 34%, white);
+  box-shadow:
+    0 0 0 0.5rem #fff,
+    0 2rem 3rem -1rem rgb(0 0 0/0.5);
+  container-type: inline-size;
+}
+.au-board p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--color-ink);
+  font-size: 25cqw;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.au-board p span {
+  font-size: 0.375em;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.au-coat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  clip-path: inset(0 calc(100% - var(--coat, 1) * 100%) 0 0);
+}
+.au-coat svg {
+  width: 52%;
+  clip-path: inset(calc(100% - var(--logo, 1) * 100%) 0 0 0);
+}
+.au-roller {
+  position: absolute;
+  top: -4%;
+  height: 108%;
+  width: auto;
+  max-width: none;
+  left: calc(var(--coat, 1) * 100%);
+  transform: translateX(-50%);
+  opacity: 0;
+  overflow: visible;
+  transition: opacity 0.25s;
+}
+.au-sign[data-rolling] .au-roller {
+  opacity: 1;
+}
+.au-roller path {
+  stroke: #fff;
+  stroke-width: 7;
+}
+.au-roller rect {
+  fill: var(--color-blue);
+  stroke: none;
+}
+.au-roller .grip {
+  fill: var(--color-amber);
+}
+.au-lamp {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 28%;
+  width: 0.25rem;
+  height: 9%;
+  background: #fff;
+}
+.au-lamp + .au-lamp {
+  left: 72%;
+}
+.au-lamp::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.75rem;
+  translate: -50% -2px;
+  border-radius: 3.5rem 3.5rem 0 0;
+  background: #fff;
+}
+.au-story ol {
+  padding-block: 14svh 10svh;
+  display: grid;
+  gap: 30svh;
+}
+.au-story li {
+  transition: opacity 0.5s;
+}
+.au-story h3 {
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  margin-bottom: 1.125rem;
+}
+.au-story li p {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.55;
+}
+.au-story li p + p {
+  margin-top: 1rem;
+}
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .js .au-story li h3 {
+    transition: color 0.5s;
+  }
+  .js .au-story li[data-now] h3 {
+    color: var(--color-blue);
+  }
+}
+
+/* Vision and Mission: one wall in two colours */
+.au-aims {
+  --slant: clamp(3rem, 9vw, 9rem);
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--color-blue);
+  color: #fff;
+  overflow: clip;
+  transition: grid-template-columns 1s var(--ease-paint);
+}
+.au-aims[data-side='0'] {
+  grid-template-columns: 1.3fr 1fr;
+}
+.au-aims[data-side='1'] {
+  grid-template-columns: 1fr 1.3fr;
+}
+.au-aims > div {
+  /* In line with the rest of the page on very wide screens, and clear of the slanted edge */
+  --edge: max(var(--spacing-side), (100vw - 90rem) / 2 + var(--spacing-side));
+  padding: clamp(3.5rem, 8vw, 7.5rem) calc(var(--slant) + 1.5rem) clamp(3.5rem, 8vw, 7.5rem) var(--edge);
+}
+.au-aims > div + div {
+  margin-left: calc(var(--slant) * -1);
+  padding-right: var(--edge);
+  padding-left: calc(var(--slant) + clamp(1.5rem, 3vw, 3rem));
+  background: var(--color-amber);
+  color: var(--color-ink);
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+.au-aims h2 {
+  color: inherit;
+  font-size: clamp(3.25rem, 9.4vw, 9rem);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.au-aims p {
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  max-width: 24em;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* How we work: one wall, seven steps */
+.au-wall-head {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
+  align-items: end;
+  margin-bottom: clamp(1.75rem, 4vw, 3.5rem);
+}
+.au-wall-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+.au-scene {
+  position: relative;
+  min-height: 34rem;
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+.au-scene > div,
+.au-scene :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.au-scene canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.au-scene [data-ready] canvas {
+  opacity: 1;
+}
+.au-scene > button {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 99px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+@media (hover: hover) {
+  .au-scene > button:hover {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+}
+.au-steps {
+  display: grid;
+}
+.au-steps li + li {
+  border-top: 1px solid var(--color-line);
+}
+.au-steps button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  text-align: left;
+  padding: 0.6875rem 0;
+  line-height: 1.45;
+}
+.au-steps b {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-weight: 600;
+  transition:
+    background 0.4s,
+    color 0.4s,
+    scale 0.4s var(--ease-paint);
+}
+.au-steps strong {
+  display: block;
+  color: var(--color-ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.au-steps [data-past] b {
+  background: var(--color-blue);
+  color: #fff;
+}
+.au-steps [aria-pressed='true'] b {
+  background: var(--color-amber);
+  scale: 1.18;
+}
+
+/* Our promise: a tape measure, pulled out by scrolling */
+.au-measure {
+  margin-top: clamp(1.5rem, 3vw, 3rem);
+}
+.au-measure ol {
+  --out: 1;
+  position: relative;
+  display: grid;
+  grid-template: 1fr 4.75rem 1fr / repeat(9, minmax(0, 1fr));
+}
+.au-measure li:not(.au-steel) {
+  position: relative;
+  grid-row: 1;
+  align-self: end;
+  padding: 0 1.5rem 2.75rem 0;
+}
+.au-measure li:nth-child(even):not(.au-steel) {
+  grid-row: 3;
+  align-self: start;
+  padding: 2.75rem 1.5rem 0 0;
+}
+.au-measure li:nth-child(1) {
+  grid-column: 1 / span 2;
+}
+.au-measure li:nth-child(2) {
+  grid-column: 2 / span 2;
+}
+.au-measure li:nth-child(3) {
+  grid-column: 3 / span 2;
+}
+.au-measure li:nth-child(4) {
+  grid-column: 4 / span 2;
+}
+.au-measure li:nth-child(5) {
+  grid-column: 5 / span 2;
+}
+.au-measure li:nth-child(6) {
+  grid-column: 6 / span 2;
+}
+.au-measure li:nth-child(7) {
+  grid-column: 7 / span 2;
+}
+.au-measure li:nth-child(8) {
+  grid-column: 8 / span 2;
+}
+.au-measure li:not(.au-steel)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2.125rem;
+  background: var(--color-ink);
+}
+.au-measure li:nth-child(even):not(.au-steel)::before {
+  bottom: auto;
+  top: 0;
+}
+.au-measure h3 {
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.375rem;
+}
+.au-measure p {
+  line-height: 1.5;
+}
+.au-steel {
+  position: relative;
+  grid-area: 2/1/3/-1 !important;
+  margin-left: calc(var(--spacing-side) * -1);
+}
+.au-steel i {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--out) * 100%) 0 0);
+  background:
+    linear-gradient(rgb(255 255 255/0.28), transparent 45%, rgb(17 40 75/0.14)),
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1.5px, transparent 0 0.875rem) 0 0/100% 0.75rem no-repeat,
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1.5px, transparent 0 0.875rem) 0 100%/100% 0.75rem no-repeat,
+    var(--color-amber);
+}
+.au-steel span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-ink);
+  font-size: 1.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+}
+.au-steel b {
+  position: absolute;
+  left: calc(var(--out) * 100%);
+  top: -0.375rem;
+  bottom: -0.75rem;
+  width: 0.625rem;
+  margin-left: -0.375rem;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+@media (min-width: 1001px) {
+  .au-steel span {
+    left: calc(var(--spacing-side) + (100% - var(--spacing-side)) * var(--i) / 9 + 0.5rem);
+  }
+}
+.au-steel span:nth-child(1) {
+  --i: 0;
+}
+.au-steel span:nth-child(2) {
+  --i: 1;
+}
+.au-steel span:nth-child(3) {
+  --i: 2;
+}
+.au-steel span:nth-child(4) {
+  --i: 3;
+}
+.au-steel span:nth-child(5) {
+  --i: 4;
+}
+.au-steel span:nth-child(6) {
+  --i: 5;
+}
+.au-steel span:nth-child(7) {
+  --i: 6;
+}
+.au-steel span:nth-child(8) {
+  --i: 7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .au-measure li:not(.au-steel) > * {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.35s,
+      transform 0.6s var(--ease-paint);
+  }
+  .js .au-measure li:not(.au-steel)::before {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.4s var(--ease-paint);
+  }
+  .js .au-measure li:nth-child(even):not(.au-steel)::before {
+    transform-origin: top;
+  }
+  .js .au-measure li[data-on]:not(.au-steel) > * {
+    opacity: 1;
+    transform: none;
+  }
+  .js .au-measure li[data-on]:not(.au-steel)::before {
+    transform: none;
+  }
+}
+
+/* What we do: the row being read is painted */
+.au-range-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  margin-top: clamp(1.75rem, 4vw, 3.5rem);
+}
+.au-range li {
+  border-top: 1px solid rgb(255 255 255/0.18);
+}
+.au-range li:last-child {
+  border-bottom: 1px solid rgb(255 255 255/0.18);
+}
+.au-range li a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9375rem 0.25rem;
+  color: #fff;
+  font-size: clamp(1.2rem, 2.15vw, 2rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  transition:
+    color 0.35s,
+    padding 0.6s var(--ease-paint);
+}
+.au-range li a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-amber);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s var(--ease-paint);
+}
+.au-range li a > svg {
+  width: 1.75rem;
+  flex: none;
+  margin-left: auto;
+  transition: transform 0.5s var(--ease-paint);
+}
+.au-range li i {
+  display: none;
+}
+.au-range :is(img, svg.court, svg.concrete) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.au-range .court {
+  background: var(--color-blue);
+  stroke: #fff;
+  stroke-width: 7;
+}
+.au-range .concrete {
+  background: linear-gradient(140deg, #dfe1e2, #b9bfc6 60%, #d3d6d9);
+  stroke: rgb(255 255 255/0.4);
+  stroke-width: 26;
+}
+.au-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  min-height: 24rem;
+}
+.au-frame > div {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0s 0.9s;
+}
+.au-frame > [data-now] {
+  z-index: 1;
+  clip-path: inset(0);
+  transition: clip-path 0.9s var(--ease-paint);
+}
+.au-frame > div > * {
+  transform: scale(1.15);
+  transition: transform 1.4s var(--ease-paint);
+}
+.au-frame > [data-now] > * {
+  transform: none;
+}
+@media (min-width: 1001px) {
+  .au-range [data-now] a {
+    color: var(--color-ink);
+    padding-inline: 1.25rem;
+  }
+  .au-range [data-now] a::before {
+    clip-path: inset(0);
+  }
+  .au-range [data-now] a > svg {
+    transform: rotate(45deg);
+  }
+}
+
+/* Feedback */
+.au-quotes {
+  margin-top: clamp(1.75rem, 4vw, 3.5rem);
+}
+.au-stack {
+  display: grid;
+}
+.au-stack figure {
+  grid-area: 1/1;
+}
+.au-stack blockquote {
+  max-width: 34em;
+  color: var(--color-ink);
+  font-size: clamp(1.4rem, 3vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.34;
+  letter-spacing: -0.04em;
+}
+.au-stack mark {
+  color: inherit;
+  padding: 0.02em 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.15em;
+  background: linear-gradient(var(--color-amber), var(--color-amber)) 0 50%/100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.au-stack figcaption {
+  margin-top: 1.25rem;
+}
+.au-stack b {
+  color: var(--color-ink);
+  font-weight: 600;
+  margin-right: 0.375rem;
+}
+html:not(.js) .au-stack {
+  gap: 2.5rem;
+}
+html:not(.js) .au-stack figure {
+  grid-area: auto;
+}
+.js .au-stack figure {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 0.3s,
+    transform 0s 0.3s,
+    visibility 0s 0.3s;
+}
+.js .au-stack figure[data-now] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s 0.25s,
+    transform 0.9s 0.25s var(--ease-paint);
+}
+.js .au-stack mark {
+  background-size: 0 100%;
+}
+.js .au-stack [data-now] mark {
+  background-size: 100% 100%;
+  transition: background-size 1.3s 0.7s var(--ease-paint);
+}
+.au-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.au-names button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3125rem 1.25rem 0.3125rem 0.3125rem;
+  border-radius: 99px;
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-weight: 500;
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+.au-names i {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  font-style: normal;
+  font-weight: 600;
+}
+.au-names [aria-pressed='true'] {
+  background: var(--color-blue);
+  color: #fff;
+}
+.au-names [aria-pressed='true'] i {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+.au-form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  margin-top: clamp(3rem, 7vw, 6.5rem);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: var(--color-paper);
+  scroll-margin-top: 1rem;
+}
+.au-form > * {
+  padding: clamp(1.5rem, 4vw, 3.75rem);
+}
+.au-form > div {
+  background: var(--color-soft);
+}
+.au-form h3 {
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin-bottom: 1rem;
+}
+.au-form form {
+  display: grid;
+  gap: 1.625rem;
+}
+
+@media (max-width: 1000px) {
+  .au-values ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4rem;
+  }
+  .au-values li {
+    min-height: 17rem;
+  }
+  .au-hero-in,
+  .au-story-in,
+  .au-wall-head,
+  .au-wall-in,
+  .au-range-in,
+  .au-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .au-hero-in > div:first-child {
+    padding-bottom: 0;
+  }
+  .au-peaks {
+    height: clamp(17rem, 78vw, 36rem);
+    margin: 0;
+  }
+  /* The sign stays under the menu bar while its story passes below it */
+  .au-sign {
+    top: 4.5rem;
+    z-index: 1;
+    height: clamp(12rem, 34svh, 22rem);
+    box-shadow: 0 -2rem 0 1.5rem #fff;
+  }
+  .au-board {
+    width: auto;
+    height: 66%;
+    margin-top: 1.75rem;
+  }
+  .au-lamp {
+    height: 4%;
+  }
+  .au-lamp::after {
+    width: 2.25rem;
+    height: 1.125rem;
+  }
+  .au-story ol {
+    padding-block: 3rem 0;
+    gap: 5rem;
+  }
+  .au-scene {
+    min-height: 0;
+    aspect-ratio: 900/620;
+  }
+  .au-range li a {
+    padding-block: 0.625rem;
+  }
+  .au-range li i {
+    display: block;
+    flex: none;
+    width: 4rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .au-frame {
+    display: none;
+  }
+  /* The tape hangs down the side */
+  .au-measure ol {
+    display: grid;
+    grid-template: none / minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.5rem 0 1.5rem 5.25rem;
+  }
+  .au-measure li:nth-child(n):not(.au-steel) {
+    grid-area: auto !important;
+    padding: 0;
+  }
+  .au-measure li:nth-child(n):not(.au-steel)::before {
+    left: -2.25rem;
+    top: 0.75rem;
+    bottom: auto;
+    width: 1.5rem;
+    height: 2px;
+  }
+  .au-steel {
+    grid-area: auto !important;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3rem;
+    margin: 0;
+  }
+  .au-steel i {
+    clip-path: inset(0 0 calc(100% - var(--out) * 100%) 0);
+    background:
+      repeating-linear-gradient(var(--color-ink) 0 1.5px, transparent 0 0.875rem) 100% 0/0.75rem 100% no-repeat,
+      var(--color-amber);
+  }
+  .au-steel span {
+    display: none;
+  }
+  .au-steel b {
+    left: -0.375rem;
+    right: -0.75rem;
+    top: calc(var(--out) * 100%);
+    bottom: auto;
+    width: auto;
+    height: 0.625rem;
+    margin: -0.375rem 0 0;
+  }
+}
+@media (max-width: 640px) {
+  .au-values ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .au-values li {
+    min-height: 0;
+    padding: 4rem 2rem 2.75rem;
+  }
+  .au-aims {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .au-aims > div + div {
+    margin: calc(var(--slant) * -1) 0 0;
+    padding: calc(var(--slant) + 3rem) var(--spacing-side) 3.5rem;
+    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+  }
+  .au-aims > div:first-child {
+    padding-right: var(--spacing-side);
+    padding-bottom: calc(var(--slant) + 2.5rem);
+  }
+  .au-scene {
+    position: sticky;
+    top: 4.5rem;
+    z-index: 1;
+    aspect-ratio: 1.3;
+    box-shadow: 0 -2rem 0 1.5rem #fff;
+  }
+  .au-scene > button {
+    top: 0.625rem;
+    left: 0.625rem;
+    padding-inline: 1rem;
+  }
+}

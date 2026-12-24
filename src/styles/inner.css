@@ -29,7 +29,7 @@
 }
 .mini h1 {
   max-width: 12em;
-  font-size: clamp(2rem, max(min(9.9vw, 3.4rem), 5.3vw), 5rem);
+  font-size: clamp(1.9rem, max(min(9.2vw, 3.4rem), 5.3vw), 5rem);
 }
 .ba {
   padding-top: clamp(2.5rem, 5vw, 4.375rem);
@@ -270,9 +270,6 @@
 .box-bar .arrows button {
   flex: none;
 }
-main:has(.chips) {
-  overflow-y: clip;
-} /* the links must not slide over the footer */
 .chips {
   position: sticky;
   top: 6.5rem;
@@ -549,6 +546,166 @@ main:has(.chips) {
   font-weight: 500;
 }
 
+/* Our standards: navy paint runs down the card being read */
+.s-standards ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-gap);
+  margin-top: clamp(1.75rem, 4vw, 3.5rem);
+}
+.s-standards li {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-height: 27rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  border-radius: 1.5rem;
+  background: var(--color-paper);
+  transition: color 0.5s 0.1s;
+}
+.s-standards li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transform: translateY(-101%);
+  transition: transform 1s var(--ease-paint);
+}
+.s-standards .drips {
+  position: absolute;
+  z-index: -1;
+  inset: -1px 0 auto;
+  width: 100%;
+  height: 4.5rem;
+  fill: var(--color-ink);
+  stroke: none;
+  transform: translateY(-101%);
+  transition: transform 1s var(--ease-paint);
+}
+.s-standards li svg:not(.drips) {
+  width: 4rem;
+  height: 4rem;
+  stroke-width: 1.5;
+  color: var(--color-blue);
+  transition: color 0.5s;
+}
+.s-standards h3 {
+  margin-top: auto;
+  font-weight: 600;
+  transition: color 0.5s;
+}
+.s-standards li p {
+  margin: 0.75rem 0 1.5rem;
+}
+.s-standards li a {
+  padding: 0.625rem 0;
+  color: var(--color-blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  transition: color 0.5s;
+}
+.s-standards [data-now] {
+  color: rgb(255 255 255/0.84);
+}
+.s-standards [data-now]::before {
+  transform: none;
+}
+.s-standards [data-now] .drips {
+  transform: translateY(27rem);
+}
+.s-standards [data-now] h3 {
+  color: #fff;
+}
+.s-standards [data-now] :is(svg:not(.drips), a) {
+  color: var(--color-amber);
+}
+/* Our process: four lines, each painted across */
+.s-process {
+  overflow: clip; /* the dry end of the title's brush stroke, on the smallest phones */
+}
+.s-process .mid {
+  text-align: center;
+}
+.s-process ol {
+  margin-block: clamp(2rem, 4vw, 3.5rem);
+}
+.s-process li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr minmax(0, 0.95fr);
+  gap: 1rem clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  padding-block: clamp(1.25rem, 2vw, 1.75rem);
+  border-top: 1px solid rgb(255 255 255/0.18);
+}
+.s-process li:last-child {
+  border-bottom: 1px solid rgb(255 255 255/0.18);
+}
+.s-process li::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  background: var(--color-amber);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s var(--ease-paint);
+}
+.s-process li:has(.done)::before {
+  transform: none;
+}
+.s-process li b {
+  color: var(--color-amber);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.s-process h3 {
+  font-size: clamp(1.6rem, 2.7vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.s-process .pic {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  height: clamp(10rem, 14vw, 13.5rem);
+}
+.s-process .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-paint);
+}
+@media (hover: hover) {
+  .s-process li:hover .pic img {
+    transform: scale(1.07);
+  }
+}
+@media (max-width: 1000px) {
+  .s-standards ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-standards li {
+    min-height: 0;
+  }
+  .s-standards h3 {
+    margin-top: 1.5rem;
+  }
+}
+@media (max-width: 640px) {
+  .s-process li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-process .pic {
+    height: 12.5rem;
+  }
+}
+
 /* Contact */
 .con {
   background: linear-gradient(var(--color-paper) 50%, #fff 50%);
@@ -634,7 +791,7 @@ main:has(.chips) {
   background: none;
   padding: 0.625rem 0;
   border-radius: 0;
-  font-size: 1.0625rem;
+  font-size: max(16px, 1.0625rem);
   resize: vertical;
   transition: border-color 0.3s;
 }

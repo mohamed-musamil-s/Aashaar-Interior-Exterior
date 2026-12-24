@@ -64,7 +64,7 @@
     align-items: start;
   }
   .chips {
-    top: 4.625rem;
+    top: 3.875rem;
   }
   .box-bar {
     min-width: 0;
@@ -151,7 +151,7 @@
     gap: 0.5625rem;
     padding-inline: 0.625rem;
     white-space: nowrap;
-    font-size: clamp(0.8125rem, 3.7vw, 0.9rem);
+    font-size: clamp(13px, 3.7vw, 0.9rem);
   }
   .offer > span:first-child {
     position: absolute;
@@ -164,10 +164,10 @@
     padding-inline: 0.6875rem;
   }
   .hero h1 {
-    font-size: clamp(2rem, 9.9vw, 3.4rem);
+    font-size: clamp(1.9rem, 9.2vw, 3.4rem);
   }
   .hero {
-    padding-top: 7.75rem;
+    padding-top: 7rem;
     padding-bottom: 0;
   }
   .hero-in {
@@ -220,7 +220,7 @@
   .scard {
     grid-template-columns: auto 1fr;
     position: sticky;
-    top: 6rem;
+    top: 5.25rem;
   }
   .scard .pic {
     grid-column: 1/-1;
@@ -339,7 +339,7 @@
   }
   .news input {
     padding-left: 0.875rem;
-    font-size: max(1rem, 1rem);
+    font-size: max(16px, 1rem); /* iPhones zoom in on anything smaller */
   }
   .news button {
     padding: 0 0.9375rem;

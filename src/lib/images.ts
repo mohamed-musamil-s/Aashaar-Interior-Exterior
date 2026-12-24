@@ -32,6 +32,7 @@ import video1 from '@/assets/img/video-1.webp'
 import video2 from '@/assets/img/video-2.webp'
 import wallpaper from '@/assets/img/wallpaper.webp'
 import wallpaperHands from '@/assets/img/wallpaper-hands.webp'
+import wallDone from '@/assets/img/wall-done.webp'
 import wardrobe from '@/assets/img/wardrobe.webp'
 import water from '@/assets/img/water.webp'
 import waterCrew from '@/assets/img/water-crew.webp'
@@ -87,6 +88,7 @@ export const images = {
   'video-2': video2,
   wallpaper: wallpaper,
   'wallpaper-hands': wallpaperHands,
+  'wall-done': wallDone,
   wardrobe: wardrobe,
   water: water,
   'water-crew': waterCrew,

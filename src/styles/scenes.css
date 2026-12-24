@@ -1099,7 +1099,7 @@ html:not(.js) .board-in {
     writing-mode: horizontal-tb;
     transform: none;
     text-align: left;
-    font-size: clamp(1.7rem, 7vw, 2.5rem);
+    font-size: clamp(1.7rem, 6.5vw, 2.5rem);
     line-height: 1.15;
   }
   .board-in {
@@ -1134,8 +1134,9 @@ html:not(.js) .board-in {
 }
 /* Phone */
 @media (max-width: 640px) {
-  .bf-head h2 {
-    font-size: min(var(--text-h2), 8.2vw); /* the longest key phrase on the page */
+  .bf-head h2,
+  .s-wall h2 {
+    font-size: min(var(--text-h2), 7.7vw); /* the longest key phrases on the site */
   }
   .ab-top {
     grid-template-columns: minmax(0, 1fr);
@@ -1194,7 +1195,7 @@ html:not(.js) .board-in {
     top: 0;
     z-index: 2;
     margin-inline: calc(var(--spacing-side) * -1);
-    padding: 5.25rem var(--spacing-side) 0.625rem;
+    padding: 4.5rem var(--spacing-side) 0.625rem;
     background: var(--color-paper);
   }
   .vm-canvas {

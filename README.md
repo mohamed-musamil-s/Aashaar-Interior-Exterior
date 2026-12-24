@@ -15,15 +15,15 @@ Needs Node 20.9 or newer.
 
 ## Where things are
 
-| To change                                             | Open                                                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Phone, email, address, offer, social links, menu, map | `src/content/site.ts`                                                                                                    |
-| Home, Works, Services and Contact wording             | `src/content/home.ts`, `works.ts`, `services.ts`, `contact.ts` (headings and short intros sit in the section components) |
-| Colours, type sizes, spacing                          | `@theme` in `src/app/globals.css`                                                                                        |
-| Detailed styling                                      | `src/styles/*.css` (built on the theme values above)                                                                     |
-| Photos                                                | add a `.webp` to `src/assets/img`, then list it in `src/lib/images.ts`                                                   |
-| Pages                                                 | `src/app`                                                                                                                |
-| Sections and shared parts                             | `src/components`                                                                                                         |
+| To change                                             | Open                                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Phone, email, address, offer, social links, menu, map | `src/content/site.ts`                                                                                                                |
+| Home, About, Works, Services and Contact wording      | `src/content/home.ts`, `about.ts`, `works.ts`, `services.ts`, `contact.ts` (headings and short intros sit in the section components) |
+| Colours, type sizes, spacing                          | `@theme` in `src/app/globals.css`                                                                                                    |
+| Detailed styling                                      | `src/styles/*.css` (built on the theme values above)                                                                                 |
+| Photos                                                | add a `.webp` to `src/assets/img`, then list it in `src/lib/images.ts`                                                               |
+| Pages                                                 | `src/app`                                                                                                                            |
+| Sections and shared parts                             | `src/components`                                                                                                                     |
 
 ## Motion
 
@@ -43,6 +43,7 @@ CSS note: do not combine `translate:` with `transform:` in one rule. The build's
 Decided on 24 December 2026: both forms check the details, then visitors send them from their own apps. Nothing is stored on the site.
 
 - Quote form: WhatsApp or email (`src/components/contact/EnquiryForm.tsx`)
+- Feedback form on the About page: WhatsApp or email (`src/components/about/FeedbackForm.tsx`)
 - Newsletter: email (`src/components/layout/NewsletterForm.tsx`)
 
 ## Still to decide

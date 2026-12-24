@@ -24,6 +24,22 @@ blockquote,
 figcaption {
   text-wrap: pretty;
 }
+/* A little smaller on phones too. A visitor's own text size setting still counts. */
+@media (max-width: 640px) {
+  html {
+    font-size: 93.75%;
+  }
+  input,
+  textarea {
+    font-size: max(16px, 1rem); /* iPhones zoom in on anything smaller */
+  }
+}
+/* The bar is lower on small screens */
+@media (max-width: 1000px) {
+  html {
+    scroll-padding-top: 6rem;
+  }
+}
 body {
   font: 400 1.0625rem/1.6 var(--font-sans);
   color: var(--color-text);

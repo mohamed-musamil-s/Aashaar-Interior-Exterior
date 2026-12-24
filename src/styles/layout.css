@@ -168,22 +168,30 @@
   .main-nav {
     display: none;
   }
+  /* The bar runs from one edge of the screen to the other */
   .bar-in {
-    padding-top: 0.75rem;
+    max-width: none;
+    padding-top: 0;
     gap: 0.5rem;
   }
   .bar-in::before {
-    top: 0.75rem;
-    box-shadow: 0 0.625rem 2.125rem -1.25rem rgb(17 40 75/0.35);
+    inset: 0;
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--color-line);
+  }
+  .scrolled .bar-in::before {
+    box-shadow:
+      0 1px 0 var(--color-line),
+      0 0.625rem 1.75rem -1rem rgb(17 40 75/0.35);
   }
   .brand {
     flex: none;
-    padding: 0.375rem 0 0.375rem 1.25rem;
+    padding: 0.625rem 0;
   }
   .nav-logo,
   .scrolled .nav-logo {
-    width: 3.75rem;
-    height: 3.125rem;
+    width: 3.15rem;
+    height: 2.625rem;
   }
   .bar-in > .btn {
     margin-left: auto;
@@ -192,7 +200,6 @@
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    padding-right: 0.4375rem;
   }
   .m-call,
   .m-toggle {
@@ -212,10 +219,9 @@
     width: 1.375rem;
   }
   .m-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0 1.125rem 0 1.25rem;
+    width: 3rem;
+    display: grid;
+    place-items: center;
     background: var(--color-ink);
     color: #fff;
   }
@@ -257,24 +263,24 @@
   }
   .m-card {
     position: absolute;
-    top: calc(100% + 0.5rem);
-    left: var(--spacing-side);
-    right: var(--spacing-side);
+    top: 100%;
+    left: 0;
+    right: 0;
     max-height: calc(100dvh - var(--top, 8.75rem) - 0.75rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #fff;
-    border-radius: 1.75rem;
-    padding: 0.625rem 1.25rem 1.25rem;
+    border-radius: 0 0 1.5rem 1.5rem;
+    padding: 0.625rem var(--spacing-side) 1.25rem;
     visibility: hidden;
-    clip-path: inset(0 0 100% round 1.75rem);
+    clip-path: inset(0 0 100% round 0 0 1.5rem 1.5rem);
     transition:
       clip-path 0.55s var(--ease-paint),
       visibility 0s 0.55s;
   }
   [data-open] .m-card {
     visibility: visible;
-    clip-path: inset(0 round 1.75rem);
+    clip-path: inset(0 round 0 0 1.5rem 1.5rem);
     transition:
       clip-path 0.55s var(--ease-paint),
       visibility 0s;
@@ -332,9 +338,9 @@
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    margin-inline: -1.25rem;
-    padding-inline: 1.25rem;
-    scroll-padding-inline: 1.25rem;
+    margin-inline: calc(var(--spacing-side) * -1);
+    padding-inline: var(--spacing-side);
+    scroll-padding-inline: var(--spacing-side);
   }
   .m-services a {
     flex: 0 0 8.25rem;
@@ -386,7 +392,7 @@
     display: grid;
     grid-template-columns: 0.8fr 1.2fr;
     gap: 0 2rem;
-    padding: 1.125rem 1.625rem 1.5rem;
+    padding: 1.125rem var(--spacing-side) 1.5rem;
   }
   .m-services > div {
     display: grid;
@@ -429,7 +435,7 @@
 @media (min-width: 641px) and (max-width: 1000px) and (max-height: 480px) {
   .m-card {
     grid-template-columns: 1fr;
-    padding: 0.375rem 1.375rem 0.75rem;
+    padding: 0.375rem var(--spacing-side) 0.75rem;
   }
   .m-card nav {
     display: flex;
@@ -486,6 +492,17 @@
     box-shadow:
       0 0 0 1px var(--color-line),
       0 1.125rem 2.5rem -1rem rgb(17 40 75/0.5);
+    transition:
+      transform 0.45s var(--ease-paint),
+      visibility 0s;
+  }
+  /* Away while the page is moving (TabBar.tsx), unless someone is using it from a keyboard */
+  .dock[data-away]:not(:has(:focus-visible)) {
+    transform: translateY(calc(100% + 3rem + env(safe-area-inset-bottom)));
+    visibility: hidden;
+    transition:
+      transform 0.35s ease-in,
+      visibility 0s 0.35s;
   }
   .dock a {
     display: grid;

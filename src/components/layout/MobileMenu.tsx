@@ -49,7 +49,7 @@ export function MobileMenu({ path }: { path: string }) {
         <Icon name="phone" />
       </a>
       <button ref={toggle} className="m-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-        <span>{open ? 'Close' : 'Menu'}</span>
+        <span className="sr">{open ? 'Close menu' : 'Menu'}</span>
         <i aria-hidden="true">
           <b />
           <b />
