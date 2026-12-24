@@ -7,6 +7,7 @@ import { Photo } from '@/components/ui/Photo'
 import type { Work } from '@/content/works'
 import { images } from '@/lib/images'
 import { EASE, prefersStill } from '@/lib/motion'
+import { publicFile } from '@/lib/public-file'
 
 type Props = { list: Work[]; index: number; category: string; onMove: (by: number) => void; onClose: () => void }
 
@@ -46,7 +47,7 @@ export function Lightbox({ list, index, category, onMove, onClose }: Props) {
         {work.v ? (
           <video
             key={work.f}
-            src={`/video/${work.v}`}
+            src={publicFile(`/video/${work.v}`)}
             poster={images[work.f].src}
             controls
             playsInline

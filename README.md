@@ -53,3 +53,9 @@ Decided on 24 December 2026: both forms check the details, then visitors send th
 
 Old addresses such as `/contact.html` redirect to the new pages (`next.config.ts`).
 `design/` holds the approved preview and is not part of the site.
+
+## Deployment
+
+`.github/workflows/deploy.yml` publishes the site to GitHub Pages on every push to `develop`, or when started by hand from the Actions tab. Pages must be switched on first: Settings, Pages, Source: GitHub Actions.
+
+GitHub Pages only serves files, so `npm run build:pages` writes the site to `out`, and `scripts/finish-pages.mjs` adds the photo sizes and the pages that forward old addresses. The normal `npm run build` is unchanged.

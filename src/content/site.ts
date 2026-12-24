@@ -7,7 +7,8 @@ export const site = {
   email: 'info.aashaar@gmail.com',
   instagram: 'https://instagram.com/aashaartradingandservices',
   address: ['No. 462, 1st Floor, Shop No. 2', 'Sukrawarpet, Coimbatore 641001'],
-  url: 'https://aashaar.in',
+  // The GitHub Pages build passes in its own address
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://aashaar.in',
   // Both point at the area. Swap in the shop's own Google Maps link and embed link when available.
   map: 'https://www.google.com/maps/search/?api=1&query=Sukrawarpet%2C%20Coimbatore%20641001',
   mapEmbed: 'https://www.google.com/maps?q=Sukrawarpet%2C%20Coimbatore%20641001&z=15&output=embed',

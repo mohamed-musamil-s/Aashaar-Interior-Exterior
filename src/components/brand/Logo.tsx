@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import { publicFile } from '@/lib/public-file'
 
 const FULL = { x: 0, y: 0, width: 510, height: 455 }
 // Where each letter of the wordmark sits in the original file: [left, width]
@@ -39,19 +40,19 @@ export function Logo({ id, className, ref }: { id: string; className: string; re
       <g className="parts">
         {strokes.map(({ file }) => (
           <g key={file} mask={`url(#${id}-${file})`}>
-            <image href={`/brand/${file}.png`} width="510" height="455" />
+            <image href={publicFile(`/brand/${file}.png`)} width="510" height="455" />
           </g>
         ))}
         {LETTERS.map(([x], i) => (
           <g key={x} clipPath={`url(#${id}-letter${i})`}>
             <g data-letter>
-              <image href="/brand/logo-text.png" width="510" height="455" />
+              <image href={publicFile('/brand/logo-text.png')} width="510" height="455" />
             </g>
           </g>
         ))}
       </g>
       <g className="whole">
-        <image href="/brand/aashaar_new.png" width="510" height="455" />
+        <image href={publicFile('/brand/aashaar_new.png')} width="510" height="455" />
       </g>
     </svg>
   )
