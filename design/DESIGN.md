@@ -1,0 +1,87 @@
+# Aashaar website redesign
+
+> Approved on 24 December 2026 and built in Next.js at the project root. See `README.md`.
+
+Preview: `design/preview/` (four working pages). Text lives in `content.mjs`, page structure in `build.mjs`.
+After changing either, run `node design/preview/build.mjs`.
+
+## Page and section inventory
+
+| Page | Sections in the preview | Found on aashaar.in |
+|---|---|---|
+| Home | Special offer, hero, about, vision and mission, why choose us (security, quality, efficiency), services offered, products offered, benefits, customers, call to action, footer | All sections; the offer text comes from the site's pop-up |
+| Works | Mini hero, three before and after sliders, gallery with project and media filters, call to action, footer | 17 photos and 2 videos, all kept |
+| Services | Mini hero, types of paints, interior and exterior, wooden surface (10 finishes), waterproofing (6 methods), wallpaper, call to action, footer | All five sections |
+| Contact | Mini hero, contact information, enquiry form, 9 FAQs, footer | All; the form gains service, place and area |
+
+## What follows Sisu Painting
+
+Offer ribbon, white pill menu bar, hero split with floating card and labelled photo, corner paint strokes, faint giant background shape, numbered section tags, Poppins at 76/60 px with tight spacing, one bold coloured phrase per heading, pill buttons with a round arrow, 140 px section spacing, 12 px corners, about grid, sticky heading beside service cards, dark three-row section, bordered review rail, split-row FAQs.
+
+What is Aashaar's own: logo, colours, words, photos, paint artwork, before and after sliders, footer.
+
+**Footer** (the user asked for a small, professional one on 2026-12-24, after trying a very large one): off-white and about 450 px tall on desktop. Logo and subscribe form, page links, contact details, social accounts and a live Google map in one row, then a navy strip with the copyright. The map loads only when the visitor scrolls near it.
+
+## Design system
+
+| Token | Value | Use |
+|---|---|---|
+| Ink | `#11284b` | Headings, dark sections (logo blue, darkened) |
+| Blue | `#2a62ab` | Main colour: buttons, key phrases (logo's first letters) |
+| Amber | `#f5a930` | Accent: offer, highlights (logo's last letters) |
+| Paper | `#f5f4ef` | Soft section background |
+| White | `#ffffff` | Base, cards, menu bar |
+
+Type: Poppins, already used by both sites. H1 42 to 80 px, H2 32 to 60 px, H3 22 to 30 px, body 17 px.
+Grid: 1440 px maximum, 60 px side margins, 24 px gaps. Layouts change at 1000 px and 640 px.
+The logo always sits on white or paper, because its black letters would disappear on dark.
+
+## Motion
+
+| Piece | Tool planned for the build |
+|---|---|
+| Logo: each A is painted, the arrow shoots up, letters rise. Plays on first visit, in the footer, and the arrow again on hover. Layers are exact cut-outs of the original; the untouched file shows once it ends | Anime.js |
+| Hero photos rolled on in four paint passes, slight pointer depth | Three.js |
+| Headings, photo wipes, parallax, counters, 3D card tilt, magnetic buttons | Motion |
+| Page change: the new page wipes up like a coat of paint | Browser view transitions |
+| Cursor: a small paintbrush that becomes the right tool for what is under it: a roller while painting, a ring on links and buttons, a colour picker on photos, and a hand, cloth, magnifier or arrow with a short label where something can be dragged, polished, opened or moved on. Clicking splashes paint. It leaves a thin line of paint when moved and a broad one when dragged, in six colours sampled from the logo. Mouse only; no paint when reduced motion is on | Small custom script and a canvas (`Cursor.tsx`, `paint-trail.ts`) |
+| Small-screen menu: a card unrolls below the bar, with photo shortcuts to each service. Phones also have a tab bar with WhatsApp in the middle | CSS (`MobileMenu.tsx`, `TabBar.tsx`) |
+
+With reduced motion switched on, everything is shown at once and the slides do not advance.
+
+## To confirm with the client
+
+1. **Offer.** "10% off on your next purchase" comes from the current site's pop-up script. Is it still running?
+2. **Years of experience.** The site counts from 2011 (15 years), the About text says 2017, and the flyers say 12+. Which is right?
+3. **"Encrypted communication channels"** in Security: is this true of the business?
+4. **Address.** The site says Sukrawarpet; an older flyer in the gallery says P.N. Pudur. Should that flyer stay?
+5. **Photo rights.** Several room photos on the current site look like stock pictures. Are they licensed?
+6. **Map pin.** The map shows the Sukrawarpet area, because the site gives no exact pin. What is the shop's Google Maps link?
+7. **Social accounts.** Only WhatsApp and Instagram have real links. The site's Facebook and Twitter icons go nowhere. Are there accounts to add?
+8. **Enquiries and newsletter.** Decided on 24 December 2026: visitors send from their own WhatsApp or email, and nothing is stored.
+
+## Corrected or left out
+
+- Service cards had leftover text about a "course" and "batch"; replaced with facts from the Services page.
+- The WhatsApp link had no country code; now `+91`.
+- "Offers a boarding-like user interface" and a repeated waterproofing line under Wallpaper: removed as copy errors.
+- Five "Real Estate, your slogan here" client logos: left out as template placeholders.
+- No star ratings are shown, because the site has none.
+
+## Refinement round, 24 Dec 2026
+
+- New small-screen menu and tab bar, and the paintbrush cursor, as described above.
+- The rainbow trail is the one place the logo's full palette is used. The rest of the site keeps the limited palette.
+- Dragging paints instead of selecting text. A double click still selects, and contact details can be dragged over to copy.
+- The Vision card now uses the pink room from the client's slider, because every crop of the blue room was mostly a blank white panel.
+- Better originals would help these photos, which are as sharp as their files allow: the covered sofa (275 px wide, enlarged), wardrobe (506 px), masking tape (463 px), wood polishing (755 px) and the door and roof before-and-after pairs.
+
+## Experience upgrade, 24 Dec 2026
+
+- **Titles:** the key phrase of every title sits on a real brush stroke, blue on light sections and amber on navy. The stroke is `src/assets/img/title-stroke.webp`, made from the stroke already used on the site. Section labels are small paint chips.
+- **About Us:** a 3D room that is painted, floored, furnished and lit as the page scrolls, in step with the company's story. Visitors can turn it and choose the wall colour.
+- **Vision and Mission:** a short film in two chapters. Each phrase of the statement has its own photo and its own frame shape.
+- **Why Choose Us:** a painter's fan deck. Turning to a strip shows the work behind that strength.
+- **Benefits:** four scenes with four layouts: polish a door, sweep a clock from the old terrace to the finished one, spin a ring of materials, and grow one room into a whole building.
+- The wording is still the client's. New words are only labels for controls and short chapter names.
+- Everything works by mouse, touch and keyboard. With reduced motion the story is shown complete. The 3D room draws only while it is on screen and changing, and lowers its sharpness on slow devices.

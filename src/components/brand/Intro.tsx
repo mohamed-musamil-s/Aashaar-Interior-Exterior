@@ -1,0 +1,54 @@
+'use client'
+
+import { animate } from 'motion'
+import { useEffect, useRef } from 'react'
+import { EASE } from '@/lib/motion'
+import { Logo } from './Logo'
+import { playLogo } from './play-logo'
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/** First visit in a session: the logo is painted large, then settles into the menu bar. Any input skips it. */
+export function Intro() {
+  const box = useRef<HTMLDivElement>(null)
+  const logo = useRef<SVGSVGElement>(null)
+  const played = useRef(false)
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.ready = '' // tells the safety timer in the document head that scripts are running
+    if (played.current) return
+    played.current = true
+    if (!root.classList.contains('intro-on')) return
+
+    const run = async () => {
+      const cover = box.current!
+      const big = logo.current!
+      const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const
+      let skip = () => {}
+      const skipped = new Promise<void>((done) => (skip = done))
+      events.forEach((name) => addEventListener(name, skip, { once: true, passive: true }))
+      await Promise.race([playLogo(big).then(() => wait(260)), skipped])
+      events.forEach((name) => removeEventListener(name, skip))
+
+      const from = big.getBoundingClientRect()
+      const to = document.querySelector('.nav-logo')!.getBoundingClientRect()
+      const x = to.left + to.width / 2 - (from.left + from.width / 2)
+      const y = to.top + to.height / 2 - (from.top + from.height / 2)
+      root.classList.add('opening') // the page entrance starts underneath (styles/motion.css)
+      animate(cover, { backgroundColor: ['rgba(245,244,239,1)', 'rgba(245,244,239,0)'] }, { duration: 0.7, ease: 'easeOut' })
+      await animate(big, { x: [0, x], y: [0, y], scale: [1, to.height / from.height] }, { duration: 0.95, ease: EASE }).finished
+      root.classList.remove('intro-on', 'opening')
+      try {
+        sessionStorage.intro = '1'
+      } catch {}
+    }
+    run().catch(() => root.classList.remove('intro-on', 'opening'))
+  }, [])
+
+  return (
+    <div className="intro" ref={box} aria-hidden="true">
+      <Logo id="intro" className="intro-logo" ref={logo} />
+    </div>
+  )
+}

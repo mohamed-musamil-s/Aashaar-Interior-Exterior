@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+
+# Next.js
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# Left by earlier tools
+.react-router
+.vite
+
+# Private settings
+.env
+.env.*
+!.env.example
+*.pem
+.claude/settings.local.json
+
+# Logs and system files
+*.log
+coverage
+.DS_Store
