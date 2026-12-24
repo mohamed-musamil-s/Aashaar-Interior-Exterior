@@ -12,7 +12,7 @@ export function PaintTypes() {
         <SectionTag n={2}>Types of Paints and Painting</SectionTag>
         <div className="two">
           <RiseHeading before="Water-based or" strong="oil-based?" />
-          <div>
+          <div data-rise>
             <p>
               Painting is an excellent way to revitalise your home, but choosing the right type of paint is crucial. Two
               categories dominate the market, each with its own characteristics, applications and considerations.
@@ -21,7 +21,7 @@ export function PaintTypes() {
         </div>
         <div className="duel">
           {(['water', 'oil'] as const).map((kind) => (
-            <article className={kind} key={kind}>
+            <article className={kind} key={kind} data-rise>
               <h3>{paints[kind].t}</h3>
               <p>{paints[kind].d}</p>
               <Definitions items={paints[kind].p} />
@@ -29,14 +29,14 @@ export function PaintTypes() {
           ))}
         </div>
         <div className="chart">
-          <figure>
+          <figure data-rise>
             <Photo
               name="paint-types"
               sizes="(max-width: 1000px) 100vw, 55vw"
               alt="Chart of interior wall paints. Water based: cement paint, dry distemper, oil bound distemper, acrylic distemper, emulsion paint, plastic emulsion paint. Oil based: oil paint, luster paint, enamel paint, synthetic enamel paint."
             />
           </figure>
-          <div>
+          <div data-rise>
             <h3>Still uncertain?</h3>
             <p>
               Both have their own advantages. The choice depends on the needs of your project, the surface you’re painting and

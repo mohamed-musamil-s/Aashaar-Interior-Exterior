@@ -5,7 +5,8 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { Icon } from '@/components/ui/Icons'
 import { Photo } from '@/components/ui/Photo'
 import { materials } from '@/content/home'
-import { prefersStill } from '@/lib/motion'
+import { onDwell } from '@/lib/dwell'
+import { beats, follow, prefersStill } from '@/lib/motion'
 
 const STEP = 360 / materials.length
 
@@ -34,13 +35,16 @@ export function MaterialRing() {
         item.style.setProperty('--dim', String(Math.max(0, 0.5 - facing * 0.55)))
       })
     }
-    const tick = () => {
+    let last = 0
+    const tick = (now: number) => {
+      const gap = now - last
+      last = now
       if (goal !== null) {
-        angle += (goal - angle) * 0.1
+        angle += (goal - angle) * follow(0.1, gap)
         if (Math.abs(goal - angle) < 0.05) goal = null
       } else if (!held) {
-        speed += (drift - speed) * 0.04
-        angle += speed
+        speed += (drift - speed) * follow(0.04, gap)
+        angle += speed * beats(gap)
       }
       draw()
       frame = requestAnimationFrame(tick)
@@ -72,11 +76,14 @@ export function MaterialRing() {
     for (const type of ['pointerup', 'pointercancel']) area.addEventListener(type, () => (held = null), on)
     draw()
     const stop = inView(area, () => {
+      last = performance.now()
       frame = requestAnimationFrame(tick)
       return () => cancelAnimationFrame(frame)
     })
+    const leave = onDwell(area, () => held || nudge.current(-2))
     return () => {
       stop()
+      leave()
       cancelAnimationFrame(frame)
       events.abort()
     }
@@ -87,7 +94,7 @@ export function MaterialRing() {
       <div className="ring-turn" ref={ring}>
         {materials.map(({ img, alt }, i) => (
           <div key={img} style={{ '--at': `${i * STEP}deg` } as CSSProperties}>
-            <Photo name={img} alt={alt} sizes="260px" draggable={false} />
+            <Photo name={img} alt={alt} sizes="(max-width: 1000px) 260px, 18vw" draggable={false} />
           </div>
         ))}
       </div>

@@ -40,7 +40,7 @@ The logo always sits on white or paper, because its black letters would disappea
 
 | Piece | Tool planned for the build |
 |---|---|
-| Logo: each A is painted, the arrow shoots up, letters rise. Plays on first visit, in the footer, and the arrow again on hover. Layers are exact cut-outs of the original; the untouched file shows once it ends | Anime.js |
+| Logo: each A is painted, the arrow shoots up, letters rise. Plays on first visit, in the footer, and on hover the arrow shoots off and back while the letters ripple. Drawn as vector shapes traced over the original (asked for on 2026-12-25); the finished shapes show once it ends | Anime.js |
 | Hero photos rolled on in four paint passes, slight pointer depth | Three.js |
 | Headings, photo wipes, parallax, counters, 3D card tilt, magnetic buttons | Motion |
 | Page change: the new page wipes up like a coat of paint | Browser view transitions |
@@ -52,7 +52,7 @@ With reduced motion switched on, everything is shown at once and the slides do n
 ## To confirm with the client
 
 1. **Offer.** "10% off on your next purchase" comes from the current site's pop-up script. Is it still running?
-2. **Years of experience.** The site counts from 2011 (15 years), the About text says 2017, and the flyers say 12+. Which is right?
+2. **Years of experience.** Decided on 25 December 2026: keep 15, counted from 2011 as on the current site.
 3. **"Encrypted communication channels"** in Security: is this true of the business?
 4. **Address.** The site says Sukrawarpet; an older flyer in the gallery says P.N. Pudur. Should that flyer stay?
 5. **Photo rights.** Several room photos on the current site look like stock pictures. Are they licensed?
@@ -85,3 +85,13 @@ With reduced motion switched on, everything is shown at once and the slides do n
 - **Benefits:** four scenes with four layouts: polish a door, sweep a clock from the old terrace to the finished one, spin a ring of materials, and grow one room into a whole building.
 - The wording is still the client's. New words are only labels for controls and short chapter names.
 - Everything works by mouse, touch and keyboard. With reduced motion the story is shown complete. The 3D room draws only while it is on screen and changing, and lowers its sharpness on slow devices.
+
+## Section redesign, 25 Dec 2026
+
+Asked for by the user. These replace the About Us, Vision and Mission, and Why Choose Us entries above.
+
+- **About Us:** the years of experience as a very large number filled with real work, then the client's full account of the company in three stops along a line of paint that a roller lays down as the page scrolls.
+- **Vision and Mission:** now has the 3D room that was in About Us. Each phrase lights up as the room is painted, furnished and lit. The short film is gone.
+- **Why Choose Us:** three painted boards that slide open. Security is masked off with tape, Quality is polished from raw wood, Efficiency is uncovered by five columns at once.
+- **FAQs:** a wall of paint shade cards. Picking a question spreads its colour over the wall with the answer on it.
+- **Five seconds:** staying on any section for five seconds starts its effect (`src/lib/dwell.ts`). It waits while someone scrolls, types, selects text or has a pop-up open, and never runs with reduced motion.

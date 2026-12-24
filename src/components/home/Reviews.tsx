@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icons'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag, twoDigits } from '@/components/ui/SectionTag'
 import { testimonials } from '@/content/home'
+import { onDwell } from '@/lib/dwell'
 import { prefersStill } from '@/lib/motion'
 
 export function Reviews() {
@@ -52,7 +53,16 @@ export function Reviews() {
       },
       on,
     )
-    return () => events.abort()
+    const leave = onDwell(el, (time) => {
+      if (time) return
+      const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4
+      if (atEnd) el.scrollTo({ left: 0, behavior: 'smooth' })
+      else move(1)
+    })
+    return () => {
+      events.abort()
+      leave()
+    }
   }, [move])
 
   return (
@@ -64,7 +74,7 @@ export function Reviews() {
           <p className="count" aria-live="polite">
             <b>{twoDigits(position.index + 1)}</b>/{twoDigits(testimonials.length)}
           </p>
-          <div className="arrows">
+          <div className="arrows" data-rise>
             <button aria-label="Previous review" disabled={position.start} onClick={() => move(-1)}>
               <Icon name="left" />
             </button>
@@ -77,6 +87,7 @@ export function Reviews() {
       <div
         ref={rail}
         className="rail"
+        data-rise
         tabIndex={0}
         role="region"
         aria-label="Customer reviews"

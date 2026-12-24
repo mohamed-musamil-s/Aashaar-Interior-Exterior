@@ -4,7 +4,9 @@ import { inView } from 'motion'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { Logo } from './Logo'
-import { playLogo } from './play-logo'
+import { hasMouse } from '@/lib/motion'
+import { whenIdle } from '@/lib/when-idle'
+import { loadPlayer, playLogo } from './play-logo'
 
 type Props = {
   id: string
@@ -21,12 +23,15 @@ export function LogoLink({ id, className, logoClassName, paintInView }: Props) {
     return inView(logo.current, () => void playLogo(logo.current!), { amount: 0.5 })
   }, [paintInView])
 
+  // Ready before the first hover
+  useEffect(() => (hasMouse() ? whenIdle(() => void loadPlayer()) : undefined), [])
+
   return (
     <Link
       className={className}
       href="/"
       aria-label="Aashaar, home"
-      onPointerEnter={() => logo.current && playLogo(logo.current, 'arrow')}
+      onPointerEnter={() => logo.current && playLogo(logo.current, 'wave')}
     >
       <Logo id={id} className={logoClassName} ref={logo} />
     </Link>

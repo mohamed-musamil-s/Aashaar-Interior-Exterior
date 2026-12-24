@@ -4,6 +4,7 @@ import { inView } from 'motion'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Photo } from '@/components/ui/Photo'
 import { projectWall } from '@/content/home'
+import { onDwell } from '@/lib/dwell'
 import { prefersStill } from '@/lib/motion'
 
 const SIZES = [
@@ -35,8 +36,10 @@ export function GrowingHouse({ children }: { children: ReactNode }) {
       },
       { amount: 0.5 },
     )
+    const leave = onDwell(house.current!, () => setSize((now) => (now + 1) % SIZES.length))
     return () => {
       stop()
+      leave()
       waiting.forEach(clearTimeout)
     }
   }, [])

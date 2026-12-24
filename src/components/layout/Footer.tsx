@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 import { LogoLink } from '@/components/brand/LogoLink'
 import { InstagramIcon, WhatsAppIcon } from '@/components/ui/Icons'
+import { CurrentYear } from '@/components/ui/CurrentYear'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { nav, site, social } from '@/content/site'
+import { FooterMap } from './FooterMap'
 import { NewsletterForm } from './NewsletterForm'
 
 const icons = { whatsapp: WhatsAppIcon, instagram: InstagramIcon }
@@ -21,13 +23,13 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap f-grid">
-        <div className="f-sub">
+        <div className="f-sub" data-rise>
           <LogoLink id="foot" className="f-logo" logoClassName="foot-logo" paintInView />
           <h2>Subscribe to our newsletter</h2>
           <p>Stay updated with our latest news and offers.</p>
           <NewsletterForm />
         </div>
-        <nav className="f-list" aria-label="Footer">
+        <nav className="f-list" data-rise aria-label="Footer">
           <h2>Explore</h2>
           {[...nav, { label: 'FAQ', href: '/contact#faqs' }].map(({ label, href }) => (
             <Link key={href} href={href}>
@@ -35,7 +37,7 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <div className="f-list f-con">
+        <div className="f-list f-con" data-rise>
           <h2>Contact</h2>
           <address>
             <Address />
@@ -43,7 +45,7 @@ export function Footer() {
           <a href={`tel:${site.tel}`}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
-        <div className="f-list f-social">
+        <div className="f-list f-social" data-rise>
           <h2>Follow us</h2>
           {social.map(({ label, href, icon }) => {
             const SocialIcon = icons[icon]
@@ -57,19 +59,15 @@ export function Footer() {
             )
           })}
         </div>
-        <div className="f-map">
-          <iframe
-            src={site.mapEmbed}
-            title="Google map of Sukrawarpet, Coimbatore"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+        <div className="f-map" data-rise>
+          <FooterMap />
         </div>
       </div>
       <div className="f-end">
         <div className="wrap">
-          <p>Copyright © 2023 Aashaar Interior</p>
+          <p>
+            Copyright © <CurrentYear built={new Date().getFullYear()} /> Aashaar Interior
+          </p>
           <a href="#top">Back to top</a>
         </div>
       </div>

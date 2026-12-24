@@ -22,7 +22,7 @@ export function WoodFinishes() {
         </div>
         <div className="fin">
           {finishes.map(([title, text], i) => (
-            <details name="finish" key={title} open={i === 0}>
+            <details name="finish" data-rise key={title} open={i === 0}>
               <summary>
                 <small>{twoDigits(i + 1)}</small>
                 <span>{title}</span>

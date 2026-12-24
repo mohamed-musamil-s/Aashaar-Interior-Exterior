@@ -7,12 +7,14 @@ import { Icon } from '@/components/ui/Icons'
 import { Photo } from '@/components/ui/Photo'
 import { heroSlides, testimonials } from '@/content/home'
 import { EASE, prefersStill } from '@/lib/motion'
+import { whenIdle } from '@/lib/when-idle'
 import type { RollerPaint } from './roller-paint'
 
 const SLIDE_MS = 5200
 
 export function HeroStage() {
   const [current, setCurrent] = useState(0)
+  const [allPhotos, setAllPhotos] = useState(false)
   const [paused, setPaused] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
@@ -29,6 +31,7 @@ export function HeroStage() {
     state.current = next
     state.elapsed = 0
     dots.current.forEach((dot) => dot?.style.setProperty('--p', '0'))
+    setAllPhotos(true)
     setCurrent(next)
     if (label.current && !prefersStill()) animate(label.current, { opacity: [0, 1], y: [10, 0] }, { duration: 0.5, ease: EASE })
     await state.painter?.roll(previous, next)
@@ -71,9 +74,12 @@ export function HeroStage() {
     }
   }, [pause, show])
 
+  // The first photo has the connection to itself. The others follow once the page has loaded.
+  useEffect(() => whenIdle(() => setAllPhotos(true)), [])
+
   // Three.js is fetched after the page is usable. Without WebGL the photos simply cross-fade.
   useEffect(() => {
-    if (prefersStill()) return
+    if (!allPhotos || prefersStill()) return
     const state = live.current
     let cancelled = false
     const load = async () => {
@@ -94,13 +100,13 @@ export function HeroStage() {
       state.painter = null
       state.busy = false
     }
-  }, [])
+  }, [allPhotos])
 
   const slide = heroSlides[current]
   return (
     <div className="hero-pic">
       <div className="stage" ref={stage} data-cursor="Next" onClick={() => show(current + 1)}>
-        {heroSlides.map((s, i) => (
+        {heroSlides.slice(0, allPhotos ? undefined : 1).map((s, i) => (
           <Photo
             key={s.img}
             name={s.img}

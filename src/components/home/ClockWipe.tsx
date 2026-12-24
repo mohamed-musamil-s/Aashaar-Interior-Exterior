@@ -3,6 +3,7 @@
 import { animate, inView } from 'motion'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { Photo } from '@/components/ui/Photo'
+import { onDwell } from '@/lib/dwell'
 import { EASE, prefersStill } from '@/lib/motion'
 
 /** A clock face whose hand sweeps the finished terrace over the old one. */
@@ -18,13 +19,15 @@ export function ClockWipe() {
 
   useEffect(() => {
     if (prefersStill()) return set(0.6)
-    const stop = inView(
-      face.current!,
-      () => void (hint.current = animate(0, 1, { duration: 2.6, ease: EASE, onUpdate: (v: number) => set(v * 0.72) })),
-      { amount: 0.6 },
-    )
+    const sweep = () => {
+      hint.current?.stop()
+      hint.current = animate(0, 1, { duration: 2.6, ease: EASE, onUpdate: (v: number) => set(v * 0.72) })
+    }
+    const stop = inView(face.current!, sweep, { amount: 0.6 })
+    const leave = onDwell(face.current!, (time) => time || sweep())
     return () => {
       stop()
+      leave()
       hint.current?.stop()
     }
   }, [])
@@ -40,15 +43,15 @@ export function ClockWipe() {
   }
 
   return (
-    <div className="clock">
+    <div className="clock" data-rise>
       <div className="clock-face" ref={face} data-cursor="Drag" onPointerDown={point} onPointerMove={point}>
         <div className="clock-photo">
-          <Photo name="terrace-before" alt="Terrace with worn red tiles" sizes="(max-width: 640px) 200vw, 900px" />
+          <Photo name="terrace-before" alt="Terrace with worn red tiles" sizes="(max-width: 640px) 200vw, 80vw" />
           <Photo
             className="swept"
             name="terrace-after"
             alt="The terrace after a pale protective coating"
-            sizes="(max-width: 640px) 200vw, 900px"
+            sizes="(max-width: 640px) 200vw, 80vw"
           />
         </div>
         <svg viewBox="-100 -100 200 200" aria-hidden="true">

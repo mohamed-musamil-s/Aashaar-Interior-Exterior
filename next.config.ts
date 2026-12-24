@@ -7,14 +7,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
-    qualities: [80],
-    imageSizes: [32, 64, 128, 256, 384, 512],
-    // Must match the widths in scripts/finish-pages.mjs
+    qualities: [75],
+    // These and the quality must match scripts/finish-pages.mjs
+    imageSizes: [128, 256, 384, 512],
+    deviceSizes: [640, 800, 960, 1280, 1920],
     ...(forPages && {
       loader: 'custom',
       loaderFile: './src/lib/pages-image-loader.ts',
-      imageSizes: [128, 256, 384],
-      deviceSizes: [640, 960, 1280, 1920],
     }),
   },
   ...(forPages && { output: 'export', basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined }),

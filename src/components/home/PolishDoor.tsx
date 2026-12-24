@@ -3,7 +3,8 @@
 import { animate, inView } from 'motion'
 import { useEffect, useRef, useState } from 'react'
 import { Photo } from '@/components/ui/Photo'
-import { images } from '@/lib/images'
+import { onDwell } from '@/lib/dwell'
+import { photoUrl } from '@/lib/images'
 import { prefersStill } from '@/lib/motion'
 
 const COLS = 12
@@ -22,7 +23,7 @@ export function PolishDoor() {
     const el = canvas.current!
     const area = box.current!
     const ctx = el.getContext('2d')!
-    const raw = new Image()
+    let raw: ImageBitmap | undefined // unpacked away from the main thread, so scrolling never waits for it
     const events = new AbortController()
     let rubbed = new Set<number>()
     let last: { x: number; y: number } | null = null
@@ -31,12 +32,12 @@ export function PolishDoor() {
     const cover = () => {
       const ratio = Math.min(devicePixelRatio, 2)
       const { clientWidth: w, clientHeight: h } = area
-      if (!w || !raw.naturalWidth) return
+      if (!w || !raw) return
       el.width = w * ratio
       el.height = h * ratio
       ctx.scale(ratio, ratio)
-      const zoom = Math.max(w / raw.naturalWidth, h / raw.naturalHeight)
-      const [iw, ih] = [raw.naturalWidth * zoom, raw.naturalHeight * zoom]
+      const zoom = Math.max(w / raw.width, h / raw.height)
+      const [iw, ih] = [raw.width * zoom, raw.height * zoom]
       ctx.drawImage(raw, (w - iw) / 2, (h - ih) / 2, iw, ih)
       ctx.globalCompositeOperation = 'destination-out'
       ctx.lineCap = ctx.lineJoin = 'round'
@@ -104,18 +105,16 @@ export function PolishDoor() {
       width = area.clientWidth
       cover()
     })
-    const near = inView(
-      area,
-      () => {
-        raw.src = images['door-before'].src
-        raw.onload = () => {
-          resize.observe(area)
-          // A first rub, to show what the door does
-          if (!prefersStill()) stop = inView(area, () => zigzag(0.3, 0.55, 3, 1.3), { amount: 0.5 })
-        }
-      },
-      { margin: '600px' },
-    )
+    const prepare = async () => {
+      const file = await fetch(photoUrl('door-before', 800)).then((answer) => answer.blob())
+      raw = await createImageBitmap(file)
+      if (events.signal.aborted) return
+      resize.observe(area)
+      // A first rub, to show what the door does
+      if (!prefersStill()) stop = inView(area, () => zigzag(0.3, 0.55, 3, 1.3), { amount: 0.5 })
+    }
+    // Without the raw photo, the polished door simply shows
+    const near = inView(area, () => void prepare().catch(() => {}), { margin: '600px' })
     tool.current = {
       finish: () => (prefersStill() ? (ctx.clearRect(0, 0, el.width, el.height), setDone(100)) : zigzag(0, 1, 13, 2)),
       reset: () => {
@@ -123,8 +122,11 @@ export function PolishDoor() {
         cover()
       },
     }
+    // Staying here finishes the door
+    const leave = onDwell(area, (time) => time || !raw || zigzag(0, 1, 13, 2.4))
     return () => {
       running?.stop()
+      leave()
       near()
       stop()
       resize.disconnect()
@@ -134,7 +136,7 @@ export function PolishDoor() {
 
   const finished = done >= 88
   return (
-    <div className="polish">
+    <div className="polish" data-rise>
       <div className="polish-door" ref={box} data-cursor="Polish" data-done={finished || undefined}>
         <Photo
           name="door-after"

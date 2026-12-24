@@ -1,16 +1,7 @@
 import { animate } from 'motion'
-import {
-  LinearFilter,
-  Mesh,
-  OrthographicCamera,
-  PlaneGeometry,
-  Scene,
-  ShaderMaterial,
-  TextureLoader,
-  Vector2,
-  WebGLRenderer,
-} from 'three'
-import { hasMouse } from '@/lib/motion'
+import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three'
+import { loadTexture } from '@/lib/load-texture'
+import { follow, hasMouse } from '@/lib/motion'
 
 const vertexShader = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
 
@@ -41,12 +32,7 @@ export type RollerPaint = { roll: (from: number, to: number) => Promise<void>; d
 
 /** Draws the hero photos with WebGL, so each new photo can be rolled on like paint. */
 export async function createRollerPaint(stage: HTMLElement, photos: HTMLImageElement[]): Promise<RollerPaint> {
-  const loader = new TextureLoader()
-  const textures = await Promise.all(photos.map((photo) => loader.loadAsync(photo.currentSrc || photo.src)))
-  textures.forEach((texture) => {
-    texture.minFilter = LinearFilter
-    texture.generateMipmaps = false
-  })
+  const textures = await Promise.all(photos.map((photo) => loadTexture(photo.currentSrc || photo.src)))
 
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
@@ -84,8 +70,10 @@ export async function createRollerPaint(stage: HTMLElement, photos: HTMLImageEle
   const target = new Vector2()
   const mouse = new AbortController()
   let frame = 0
-  const drift = () => {
-    uniforms.m.value.lerp(target, 0.07)
+  let last = 0
+  const drift = (now: number) => {
+    uniforms.m.value.lerp(target, follow(0.07, now - last))
+    last = now
     draw()
     frame = uniforms.m.value.distanceTo(target) > 0.002 ? requestAnimationFrame(drift) : 0
   }
@@ -95,7 +83,9 @@ export async function createRollerPaint(stage: HTMLElement, photos: HTMLImageEle
       'pointermove',
       (e) => {
         target.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
-        if (!frame) frame = requestAnimationFrame(drift)
+        if (frame) return
+        last = performance.now()
+        frame = requestAnimationFrame(drift)
       },
       { signal: mouse.signal, passive: true },
     )

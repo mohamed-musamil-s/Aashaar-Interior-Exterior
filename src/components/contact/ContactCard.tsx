@@ -7,7 +7,7 @@ import { EnquiryForm } from './EnquiryForm'
 export function ContactCard() {
   return (
     <section className="con" id="quote">
-      <div className="wrap con-card">
+      <div className="wrap con-card" data-rise>
         <aside>
           <h2>Contact information</h2>
           <dl>

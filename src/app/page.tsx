@@ -7,12 +7,14 @@ import { Services } from '@/components/home/Services'
 import { VisionMission } from '@/components/home/VisionMission'
 import { WhyUs } from '@/components/home/WhyUs'
 import { ProjectCallToAction } from '@/components/ui/ProjectCallToAction'
+import { yearsOfExperience } from '@/content/site'
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <About />
+      {/* Passed in, so it always matches the number in the hero */}
+      <About years={yearsOfExperience} />
       <VisionMission />
       <WhyUs />
       <Services />

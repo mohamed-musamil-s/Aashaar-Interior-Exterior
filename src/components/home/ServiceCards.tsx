@@ -28,6 +28,7 @@ export function ServiceCards() {
       {services.map((service, i) => (
         <Link
           key={service.t}
+          data-rise
           className={i === active ? 'scard on' : 'scard'}
           href={service.href}
           data-cursor="Open"
@@ -44,7 +45,7 @@ export function ServiceCards() {
             <Photo
               name={service.img}
               alt={service.alt}
-              sizes="(max-width: 479px) 100vw, (max-width: 640px) 50vw, (max-width: 1000px) 45vw, 370px"
+              sizes="(max-width: 479px) 100vw, (max-width: 640px) 50vw, (max-width: 1000px) 45vw, 26vw"
             />
           </span>
         </Link>

@@ -21,21 +21,25 @@ export function WallPainting() {
         <div>
           <SectionTag n={3}>Interior and Exterior Painting</SectionTag>
           <RiseHeading before="The right paint," strong="the right technique" />
-          <p>
+          <p data-rise>
             Choosing the best product and technique for your walls means weighing surface texture, target finish, reliability and
             personal preference.
           </p>
-          <h3 className="sub-h">Paint varieties</h3>
+          <h3 className="sub-h" data-rise>
+            Paint varieties
+          </h3>
           <Definitions items={walls.materials} />
-          <h3 className="sub-h">Ways to apply it</h3>
+          <h3 className="sub-h" data-rise>
+            Ways to apply it
+          </h3>
           <Definitions items={walls.methods} />
-          <p className="callout">
+          <p className="callout" data-rise>
             Cleaning the walls, patching any flaws and applying an appropriate primer are crucial steps before painting.
           </p>
         </div>
       </div>
       <div className="wrap colour">
-        <div>
+        <div data-rise>
           <h3>Picking the ideal colour</h3>
           <p>
             We assist you in picking the ideal colour, a crucial phase in every painting project. It should blend with the whole
@@ -43,7 +47,7 @@ export function WallPainting() {
             in the light.
           </p>
         </div>
-        <figure>
+        <figure data-rise>
           <Photo
             name="colour-rooms"
             sizes="(max-width: 1000px) 100vw, 50vw"

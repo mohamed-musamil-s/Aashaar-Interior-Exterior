@@ -2,7 +2,7 @@
   min-width: 0;
 }
 html {
-  scroll-padding-top: 110px;
+  scroll-padding-top: 6.875rem;
   -webkit-text-size-adjust: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -10,10 +10,11 @@ html {
     scroll-behavior: smooth;
   }
 }
-/* Very large screens: everything grows together, limited by height so wide, low monitors are not overfilled */
-@media (min-width: 2000px) {
+/* Every size is in rem, so this one rule fits the whole design to the screen: smaller on a 13 inch laptop, larger on
+   a 27 inch monitor. Height counts too, so wide, low windows are not overfilled. Text never goes below 15px. */
+@media (min-width: 1001px) {
   html {
-    font-size: clamp(16px, min(0.72vw, 1.28vh), 24px);
+    font-size: clamp(0.9375rem, min(1vw, 1.95vh), 2.5rem);
   }
 }
 p,
@@ -104,7 +105,7 @@ svg {
 :focus-visible {
   outline: 3px solid var(--color-amber);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 0.375rem;
 }
 .wrap {
   max-width: 90rem;
@@ -139,16 +140,16 @@ section {
 }
 .skip {
   position: fixed;
-  left: 12px;
-  top: -80px;
+  left: 0.75rem;
+  top: -5rem;
   background: var(--color-ink);
   color: #fff;
-  padding: 12px 18px;
-  border-radius: 8px;
+  padding: 0.75rem 1.125rem;
+  border-radius: 0.5rem;
   z-index: 200;
 }
 .skip:focus {
-  top: 12px;
+  top: 0.75rem;
 }
 .under,
 u {

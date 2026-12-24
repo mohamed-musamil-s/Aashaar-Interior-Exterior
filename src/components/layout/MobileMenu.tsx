@@ -5,14 +5,19 @@ import { useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icons'
 import { Photo } from '@/components/ui/Photo'
+import { whenIdle } from '@/lib/when-idle'
 import { nav, serviceSections, site } from '@/content/site'
 
 /** Tablet and phone menu: a card that unrolls below the bar, with photo shortcuts to each service. */
 export function MobileMenu({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
+  const [photos, setPhotos] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const close = () => setOpen(false)
+
+  // The menu is closed at first, so its photos wait until everything on the page has loaded
+  useEffect(() => whenIdle(() => setPhotos(true)), [])
 
   useEffect(() => {
     if (!open) return
@@ -66,7 +71,7 @@ export function MobileMenu({ path }: { path: string }) {
           <div>
             {serviceSections.map(({ id, label, img }) => (
               <Link key={id} href={`/services#${id}`}>
-                <Photo name={img} alt="" sizes="220px" />
+                {photos || open ? <Photo name={img} alt="" sizes="220px" /> : <i />}
                 <span>{label}</span>
               </Link>
             ))}

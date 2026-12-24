@@ -2,7 +2,7 @@
 
 import { animate } from 'motion'
 import { useEffect, useRef } from 'react'
-import { hasMouse, prefersStill } from '@/lib/motion'
+import { follow, hasMouse, prefersStill } from '@/lib/motion'
 import { createPaintTrail, LOGO_COLOURS } from './paint-trail'
 
 const TARGETS = '[data-cursor],a,button,summary,label,input,textarea,video,img'
@@ -25,17 +25,25 @@ const TOOLS: Record<string, string> = {
 const COPYABLE = 'address,dd,.f-con'
 
 /** Colour of the photo right under the pointer, read from a small copy of it. */
-const copies = new WeakMap<HTMLImageElement, CanvasRenderingContext2D>()
+const copies = new WeakMap<HTMLImageElement, CanvasRenderingContext2D | 'loading'>()
 function colourAt(img: HTMLImageElement, clientX: number, clientY: number) {
   if (!img.complete || !img.naturalWidth) return
-  let copy = copies.get(img)
+  const copy = copies.get(img)
+  if (copy === 'loading') return
   if (!copy) {
-    const canvas = document.createElement('canvas')
-    canvas.width = 80
-    canvas.height = Math.max(1, Math.round((80 * img.naturalHeight) / img.naturalWidth))
-    copy = canvas.getContext('2d', { willReadFrequently: true })!
-    copy.drawImage(img, 0, 0, canvas.width, canvas.height)
-    copies.set(img, copy)
+    // The smallest size on offer, because unpacking the large one here would make the page stutter
+    const small = new Image()
+    copies.set(img, 'loading')
+    small.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 80
+      canvas.height = Math.max(1, Math.round((80 * img.naturalHeight) / img.naturalWidth))
+      const pixels = canvas.getContext('2d', { willReadFrequently: true })!
+      pixels.drawImage(small, 0, 0, canvas.width, canvas.height)
+      copies.set(img, pixels)
+    }
+    small.src = img.srcset.split(' ')[0] || img.src
+    return
   }
   const box = img.getBoundingClientRect()
   const { width, height } = copy.canvas
@@ -183,8 +191,10 @@ export function Cursor() {
     }
 
     // The handle leans away from the movement, then settles
-    const settle = () => {
-      lean *= 0.86
+    let last = 0
+    const settle = (now: number) => {
+      lean *= 1 - follow(0.14, now - last)
+      last = now
       shape.style.transform = `rotate(${lean}deg)`
       frame = Math.abs(lean) > 0.1 ? requestAnimationFrame(settle) : 0
     }
@@ -216,7 +226,10 @@ export function Cursor() {
         pull(e, e.target)
         lean = Math.max(-22, Math.min(22, lean + (e.clientX - lastX) * 0.2))
         lastX = e.clientX
-        if (!frame) frame = requestAnimationFrame(settle)
+        if (!frame) {
+          last = performance.now()
+          frame = requestAnimationFrame(settle)
+        }
         if (isText && !press) return
         const steps = e.getCoalescedEvents?.() ?? []
         for (const point of steps.length ? steps : [e]) trail!.paint(point.clientX, point.clientY, wide)

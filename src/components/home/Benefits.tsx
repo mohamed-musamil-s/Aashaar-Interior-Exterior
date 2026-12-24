@@ -9,7 +9,7 @@ import { PolishDoor } from './PolishDoor'
 function Benefit({ id }: { id: keyof typeof benefits }) {
   const [title, text] = benefits[id]
   return (
-    <div className="bf-text">
+    <div className="bf-text" data-rise>
       <h3>{title}</h3>
       <p>{text}</p>
     </div>

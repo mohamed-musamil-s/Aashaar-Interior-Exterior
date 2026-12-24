@@ -20,12 +20,13 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   Texture,
-  TextureLoader,
   TorusGeometry,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { loadTexture } from '@/lib/load-texture'
+import { follow } from '@/lib/motion'
 
 const INK = '#11284b'
 const BLUE = '#2a62ab'
@@ -57,11 +58,9 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
  * arrive, then the lights come on. It draws only when something has changed, so it costs nothing at rest.
  */
 export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: string): Promise<RoomScene> {
-  const loader = new TextureLoader()
   const load = async (url: string) => {
-    const texture = await loader.loadAsync(url)
+    const texture = await loadTexture(url)
     texture.colorSpace = SRGBColorSpace
-    texture.anisotropy = 4
     return texture
   }
   const [doorBefore, doorAfter, ...pictures] = await Promise.all(
@@ -269,7 +268,7 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
 
   // Real Aashaar projects, framed on the left wall
   pictures.forEach((map, i) => {
-    const { width, height } = map.image as HTMLImageElement
+    const { width, height } = map.image as ImageBitmap
     const h = i === 1 ? 1.5 : 1.15
     const w = Math.min(1.25, (h * width) / height)
     const frame = group(-SIZE / 2 + 0.05, 1.95, 1.75 - i * 1.6)
@@ -344,9 +343,10 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     renderer.setPixelRatio(sharpness)
   }
   const tick = (now: number) => {
+    const gap = now - last
     keepPace(now)
-    shown += (story - shown) * 0.14
-    turned += (turn - turned) * 0.12
+    shown += (story - shown) * follow(0.14, gap)
+    turned += (turn - turned) * follow(0.12, gap)
     const moving = Math.abs(story - shown) > 0.0004 || Math.abs(turn - turned) > 0.0006
     if (!moving) {
       shown = story
@@ -360,7 +360,7 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     if (!frame && visible) frame = requestAnimationFrame(tick)
   }
 
-  const fit = () => {
+  const fit = (paint = true) => {
     const { clientWidth: w, clientHeight: h } = stage
     if (!w || !h) return
     renderer.setSize(w, h, false)
@@ -370,15 +370,17 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     camera.position.set(0.62, 0.44, 0.65).normalize().multiplyScalar(distance).add(look)
     camera.lookAt(look)
     camera.updateProjectionMatrix()
-    draw()
+    if (paint) draw()
   }
   stage.append(canvas)
   // Draw the finished room once, so nothing has to be prepared while scrolling
+  fit(false)
+  await renderer.compileAsync(scene, camera)
   shown = 1
-  fit()
+  draw()
   shown = 0
   draw()
-  const resize = new ResizeObserver(fit)
+  const resize = new ResizeObserver(() => fit())
   resize.observe(stage)
   const sight = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting

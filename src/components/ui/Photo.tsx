@@ -1,5 +1,5 @@
 import Image, { type ImageProps } from 'next/image'
-import { images, type ImageName } from '@/lib/images'
+import { images, QUALITY, type ImageName } from '@/lib/images'
 
 type Props = Omit<ImageProps, 'src'> & {
   name: ImageName
@@ -10,13 +10,16 @@ type Props = Omit<ImageProps, 'src'> & {
 }
 
 export function Photo({ name, parallax, focus, sizes = '(max-width: 640px) 100vw, 50vw', alt, ...props }: Props) {
+  const photo = images[name]
+  // A tiny blurred copy, already in the page, fills the frame until the photo arrives. Drawings have no background to blur.
+  const preview = name === 'colour-rooms' ? undefined : `url(${photo.blurDataURL}) ${focus ?? 'center'}/cover`
   return (
     <Image
-      src={images[name]}
+      src={photo}
       alt={alt}
       sizes={sizes}
-      quality={80}
-      style={focus ? { objectPosition: focus } : undefined}
+      quality={QUALITY}
+      style={{ background: preview, objectPosition: focus }}
       data-parallax={parallax || undefined}
       {...props}
     />

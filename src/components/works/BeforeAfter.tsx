@@ -6,6 +6,7 @@ export function BeforeAfter() {
       <div className="wrap ba-in">
         <figure>
           <Compare
+            first
             ratio="4/5"
             sizes="(max-width: 640px) 100vw, 45vw"
             before={{ name: 'carved-before', alt: 'Carved door in pale raw wood' }}
@@ -16,7 +17,7 @@ export function BeforeAfter() {
           </figcaption>
         </figure>
         <div>
-          <figure>
+          <figure data-rise>
             <Compare
               ratio="2/1"
               before={{ name: 'terrace-before', alt: 'Terrace with worn red tiles' }}
@@ -27,7 +28,7 @@ export function BeforeAfter() {
               <b>Open terrace</b>Waterproofing
             </figcaption>
           </figure>
-          <figure>
+          <figure data-rise>
             <Compare
               ratio="2/1"
               before={{ name: 'roof-before', alt: 'Roof covered in dark stains' }}

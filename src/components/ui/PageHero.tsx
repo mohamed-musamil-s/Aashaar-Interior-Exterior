@@ -2,6 +2,7 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import strokeCorner from '@/assets/img/stroke-corner.webp'
 import strokeRight from '@/assets/img/stroke-right.webp'
+import { QUALITY } from '@/lib/images'
 
 /** Two-line page title: a plain line, then the coloured italic one. */
 export function HeroTitle({ line, paint }: { line: string; paint: string }) {
@@ -24,7 +25,7 @@ export function PaintStroke({ corner }: { corner: 'tl' | 'tr' | 'bl' }) {
       src={corner === 'tr' ? strokeRight : strokeCorner}
       alt=""
       sizes="40vw"
-      quality={80}
+      quality={QUALITY}
       loading="eager"
     />
   )

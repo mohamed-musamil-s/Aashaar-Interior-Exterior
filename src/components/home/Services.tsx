@@ -10,10 +10,12 @@ export function Services() {
         <div className="stick">
           <SectionTag n={5}>Services Offered</SectionTag>
           <RiseHeading before="Everything a wall, floor or door" strong="could need" />
-          <p>Painting, polishing, waterproofing, wallpaper and interiors, all from one company.</p>
-          <ButtonLink href="/services" look="soft">
-            Explore Services
-          </ButtonLink>
+          <p data-rise>Painting, polishing, waterproofing, wallpaper and interiors, all from one company.</p>
+          <div data-rise>
+            <ButtonLink href="/services" look="soft">
+              Explore Services
+            </ButtonLink>
+          </div>
         </div>
         <ServiceCards />
       </div>

@@ -74,17 +74,36 @@ export const services = [
 ] satisfies { img: ImageName; [key: string]: unknown }[]
 
 /** The About text in three chapters, in the order it is told. */
+/** The client's own account, word for word apart from "advise", now "advice". */
 export const aboutStory = [
   {
     when: '2017',
-    text: 'Introduced in 2017 as Quest Home Solutions, for people who wanted their homes painted precisely and to the greatest standards.',
+    text: [
+      'Early versions of Aashaar Trading and Services, known as Quest Home Solutions, were introduced in 2017.',
+      'As it initially started, its sole focus was on providing services to customers who wished to paint their homes precisely and to the greatest standards.',
+    ],
+    img: 'painter',
+    alt: 'Painter on a ladder in a half-prepared orange and yellow room',
   },
   {
     when: 'More than paint',
-    text: 'As painting proved to be only part of what customers needed, we began to concentrate on interior design and development, alongside painting services of genuine quality, performed according to the right procedures.',
+    text: [
+      'When it became clearer that this was not a primary objective, it started to concentrate on interior design and development, and the intention to provide consumers with painting services that were of genuine quality and performed according to the right procedures.',
+      'In addition, the dependence on interior design started earlier.',
+    ],
+    img: 'room-pink',
+    alt: 'Pale pink room with a hanging lamp, a leafy plant and a sofa',
   },
-  { when: 'Today', text: 'Today we have offered effective advice and painting services to nearly 200 clients.' },
-]
+  {
+    when: 'Today',
+    text: ['As a result, we have currently offered effective advice and painting service to nearly 200 clients.'],
+    img: 'salon',
+    alt: 'Black and white salon interior completed by Aashaar',
+  },
+] satisfies { when: string; text: string[]; img: ImageName; alt: string }[]
+
+/** Photos that fill the years of experience, one after another. Strong colours keep the number easy to read. */
+export const yearPhotos = ['hero-wood', 'hero-water', 'green-room', 'carved-after'] satisfies ImageName[]
 
 /** Brand colours the visitor can roll onto the 3D room. */
 export const wallColours = [
@@ -94,42 +113,26 @@ export const wallColours = [
   { name: 'Soft blue', value: '#c9d9ec' },
 ]
 
-/** Vision and Mission, split into phrases. Each phrase has its own photo and frame in the story. */
-export const story = [
+/** Vision and Mission, split into phrases that light up one by one. */
+export const visionMission = [
   {
     title: 'Vision',
-    scenes: [
-      {
-        text: 'Providing top-tier painting and interior services,',
-        img: 'room-pink',
-        alt: 'Pale pink room with a hanging lamp, a leafy plant and a sofa',
-      },
-      { text: 'marked by impeccable quality', img: 'hero-wood', alt: 'Front door polished to a deep teak finish' },
-      { text: 'and a seamless follow-up,', img: 'wallpaper-hands', alt: 'Hands smoothing striped wallpaper onto a wall' },
-      {
-        text: 'is the true aspiration of Aashaar Painting Services.',
-        img: 'interior',
-        alt: 'Finished living room with plants and wooden furniture',
-      },
+    phrases: [
+      'Providing top-tier painting and interior services,',
+      'marked by impeccable quality',
+      'and a seamless follow-up,',
+      'is the true aspiration of Aashaar Painting Services.',
     ],
   },
   {
     title: 'Mission',
-    scenes: [
-      { text: 'To deliver a delightful service', img: 'salon', alt: 'Black and white salon interior completed by Aashaar' },
-      {
-        text: 'and a pleasant experience to each and every customer,',
-        img: 'green-room',
-        alt: 'Hall painted green and cream by Aashaar',
-      },
-      {
-        text: 'by meticulously keeping to all the crucial service benchmarks.',
-        img: 'painter',
-        alt: 'Painter on a ladder in a half-prepared orange and yellow room',
-      },
+    phrases: [
+      'To deliver a delightful service',
+      'and a pleasant experience to each and every customer,',
+      'by meticulously keeping to all the crucial service benchmarks.',
     ],
   },
-] satisfies { title: string; scenes: { text: string; img: ImageName; alt: string }[] }[]
+]
 
 type Reason = { t: string; before?: ImageName; img: ImageName; alt: string; lead: string; points: [string, string][] }
 

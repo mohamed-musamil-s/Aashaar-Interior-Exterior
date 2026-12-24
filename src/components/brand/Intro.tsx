@@ -28,7 +28,7 @@ export function Intro() {
       let skip = () => {}
       const skipped = new Promise<void>((done) => (skip = done))
       events.forEach((name) => addEventListener(name, skip, { once: true, passive: true }))
-      await Promise.race([playLogo(big).then(() => wait(260)), skipped])
+      await Promise.race([playLogo(big).then(() => wait(140)), skipped])
       events.forEach((name) => removeEventListener(name, skip))
 
       const from = big.getBoundingClientRect()
@@ -36,8 +36,8 @@ export function Intro() {
       const x = to.left + to.width / 2 - (from.left + from.width / 2)
       const y = to.top + to.height / 2 - (from.top + from.height / 2)
       root.classList.add('opening') // the page entrance starts underneath (styles/motion.css)
-      animate(cover, { backgroundColor: ['rgba(245,244,239,1)', 'rgba(245,244,239,0)'] }, { duration: 0.7, ease: 'easeOut' })
-      await animate(big, { x: [0, x], y: [0, y], scale: [1, to.height / from.height] }, { duration: 0.95, ease: EASE }).finished
+      animate(cover, { backgroundColor: ['rgba(245,244,239,1)', 'rgba(245,244,239,0)'] }, { duration: 0.55, ease: 'easeOut' })
+      await animate(big, { x: [0, x], y: [0, y], scale: [1, to.height / from.height] }, { duration: 0.8, ease: EASE }).finished
       root.classList.remove('intro-on', 'opening')
       try {
         sessionStorage.intro = '1'

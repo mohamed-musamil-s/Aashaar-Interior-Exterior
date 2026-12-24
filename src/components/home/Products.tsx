@@ -13,15 +13,15 @@ export function Products() {
           <SectionTag n={6}>Products Offered</SectionTag>
           <RiseHeading before="Our own" strong="Aashbond" after="range" />
           <ul className="plist">
-            <li>
+            <li data-rise>
               <b>Adhesive tapes</b>
               <span>Masking tape and film</span>
             </li>
-            <li>
+            <li data-rise>
               <b>Waterproofing chemicals</b>
               <span>Ask us for the right one</span>
             </li>
-            <li>
+            <li data-rise>
               <b>Electrical lighting and fittings</b>
               <span className="soon">Launching soon</span>
             </li>
@@ -29,7 +29,7 @@ export function Products() {
         </div>
         <div className="pgrid">
           {products.map((product) => (
-            <article className="pcard" key={product.t}>
+            <article className="pcard" key={product.t} data-rise>
               <div data-wipe>
                 <Photo name={product.img} alt={product.alt} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 50vw, 33vw" />
               </div>

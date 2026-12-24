@@ -21,7 +21,7 @@ export function Waterproofing() {
         </div>
         <div className="w-grid">
           {waterproof.map(([title, text, usedOn]) => (
-            <article key={title}>
+            <article key={title} data-rise>
               <h3>{title}</h3>
               <p>{text}</p>
               <small>Used on</small>
@@ -29,7 +29,7 @@ export function Waterproofing() {
             </article>
           ))}
         </div>
-        <p className="callout">
+        <p className="callout" data-rise>
           For effective and lasting protection, it is important to choose the method and materials that suit the specific
           structure and its requirements.
         </p>

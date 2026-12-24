@@ -1,180 +1,159 @@
 'use client'
 
-import { animate, inView } from 'motion'
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Icon } from '@/components/ui/Icons'
+import { scroll } from 'motion'
+import { useEffect, useRef, useState } from 'react'
 import { Photo } from '@/components/ui/Photo'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag } from '@/components/ui/SectionTag'
-import { story } from '@/content/home'
-import { EASE, prefersStill } from '@/lib/motion'
+import { visionMission, wallColours } from '@/content/home'
+import { onDwell } from '@/lib/dwell'
+import { photoUrl } from '@/lib/images'
+import { prefersStill } from '@/lib/motion'
+import { whenIdle } from '@/lib/when-idle'
+import type { RoomScene } from './room-scene'
 
-const SCENE_MS = 4400
-const scenes = story.flatMap((chapter, c) => chapter.scenes.map((scene) => ({ ...scene, chapter: c })))
-const firstOf = (chapter: number) => scenes.findIndex((scene) => scene.chapter === chapter)
+/** Must match the media query in scenes.css that pins the stage. */
+const PINNED = '(prefers-reduced-motion: no-preference) and (min-width: 641px) and (min-height: 600px)'
+const phrases = visionMission.flatMap(({ phrases }, chapter) => phrases.map((text) => ({ text, chapter })))
+const firstOf = (chapter: number) => phrases.findIndex((phrase) => phrase.chapter === chapter)
+/** Where a phrase lights up, as a share of the scroll. The last one leaves time to look at the finished room. */
+const startOf = (phrase: number) => (phrase / phrases.length) * 0.97
 
-/** How each new photo enters its frame. */
-const ENTRANCES = [
-  ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'],
-  ['circle(0% at 50% 100%)', 'circle(150% at 50% 100%)'],
-  ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'],
-  ['polygon(0 0, 0 0, -60% 100%, -60% 100%)', 'polygon(0 0, 160% 0, 100% 100%, -60% 100%)'],
-]
-
-/** Vision and Mission as a short film in two chapters. It plays by itself and can be tapped, swiped or paused. */
+/** Vision, then Mission, phrase by phrase, while a bare 3D room is painted, furnished and lit by scrolling. */
 export function VisionMission() {
-  const [current, setCurrent] = useState(0)
-  const [playing, setPlaying] = useState(true)
+  const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const frames = useRef<(HTMLDivElement | null)[]>([])
-  const bars = useRef<(HTMLElement | null)[]>([])
-  const live = useRef({ current: 0, elapsed: 0, playing: true, layer: 1 })
+  const words = useRef<HTMLDivElement>(null)
+  const scene = useRef<RoomScene | null>(null)
+  const place = useRef(0)
+  const chosen = useRef<string>(wallColours[0].value)
+  const [phrase, setPhrase] = useState(0)
+  const [wall, setWall] = useState<string>(wallColours[0].value)
+  const [ready, setReady] = useState(false)
 
-  const show = useCallback((index: number) => {
-    const state = live.current
-    const next = (index + scenes.length) % scenes.length
-    if (next === state.current) return
-    const turned = scenes[next].chapter !== scenes[state.current].chapter
-    const forward = index > state.current
-    state.current = next
-    state.elapsed = 0
-    setCurrent(next)
-    bars.current.forEach((bar, i) => bar?.style.setProperty('--p', i < next ? '1' : '0'))
-    const frame = frames.current[next]!
-    frame.style.zIndex = String(++state.layer) // the new photo is always laid over the last one
-    if (prefersStill()) return
-    animate(frame, { clipPath: ENTRANCES[next % ENTRANCES.length] }, { duration: 1.1, ease: EASE })
-    animate(frame.firstElementChild!, { scale: [1.25, 1] }, { duration: 1.8, ease: EASE })
-    // A new chapter swings in like a door
-    if (turned) {
-      const from = forward ? 24 : -24
-      const swing = [`perspective(1600px) rotateY(${from}deg)`, 'perspective(1600px) rotateY(0deg)']
-      stage.current!.style.transformOrigin = forward ? '100% 50%' : '0% 50%'
-      animate(stage.current!, { transform: swing }, { duration: 1.2, ease: EASE }).then(() => {
-        if (stage.current) stage.current.style.transform = ''
-      })
-    }
-  }, [])
-
-  const play = useCallback((value: boolean) => {
-    live.current.playing = value
-    setPlaying(value)
-  }, [])
-
-  // The film runs only while it is on screen
-  useEffect(() => {
-    const state = live.current
-    let frame = 0
-    let last = 0
-    const tick = (now: number) => {
-      const step = Math.min(now - last, 100)
-      last = now
-      if (state.playing) {
-        state.elapsed += step
-        bars.current[state.current]?.style.setProperty('--p', String(Math.min(1, state.elapsed / SCENE_MS)))
-        if (state.elapsed > SCENE_MS) show(state.current + 1)
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    const still = prefersStill() ? setTimeout(() => play(false)) : undefined
-    const stop = inView(
-      stage.current!,
-      () => {
-        last = performance.now()
-        frame = requestAnimationFrame(tick)
-        return () => cancelAnimationFrame(frame)
-      },
-      { amount: 0.45 },
-    )
-    return () => {
-      clearTimeout(still)
-      stop()
-      cancelAnimationFrame(frame)
-    }
-  }, [play, show])
-
-  // A swipe goes either way. A tap goes back on the left third and on everywhere else.
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const release = (e: PointerEvent<HTMLDivElement>) => {
-    const from = start.current
-    start.current = null
-    if (!from || (e.target as Element).closest('button')) return
-    const dx = e.clientX - from.x
-    if (Math.abs(e.clientY - from.y) > 40) return
-    const box = e.currentTarget.getBoundingClientRect()
-    if (Math.abs(dx) > 40) show(live.current.current + (dx < 0 ? 1 : -1))
-    else if (Math.abs(dx) < 8) show(live.current.current + (e.clientX - box.left < box.width / 3 ? -1 : 1))
+  const paintWall = (value: string) => {
+    if (value === chosen.current) return
+    chosen.current = value
+    setWall(value)
+    scene.current?.colour(value)
   }
 
-  const chapter = scenes[current].chapter
+  useEffect(() => {
+    const el = section.current!
+    const move = (value: number) => {
+      place.current = value
+      el.style.setProperty('--p', value.toFixed(4))
+      setPhrase(phrases.findLastIndex((_, i) => value >= startOf(i)))
+      scene.current?.progress(value)
+    }
+    let stop = () => {}
+    const still = prefersStill() ? setTimeout(() => move(1)) : undefined
+    if (still) place.current = 1
+    else if (matchMedia(PINNED).matches) stop = scroll(move, { target: el, offset: ['start start', 'end end'] })
+    // Otherwise the words scroll past the room, which keeps up with them
+    else stop = scroll(move, { target: words.current!, offset: ['start 62%', 'end 88%'] })
+
+    // Three.js and the room load as the section comes near. Without WebGL the photo stays.
+    let cancelled = false
+    const near = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        try {
+          const { createRoom } = await import('./room-scene')
+          if (cancelled) return
+          const photos = {
+            doorBefore: photoUrl('door-before', 800),
+            doorAfter: photoUrl('door-after', 800),
+            frames: [photoUrl('salon', 640), photoUrl('wardrobe', 640), photoUrl('hero-interior', 640)],
+          }
+          const room = await createRoom(stage.current!, photos, chosen.current)
+          if (cancelled) return room.destroy()
+          scene.current = room
+          room.progress(place.current)
+          setReady(true)
+        } catch {}
+      },
+      { rootMargin: '2600px' }, // early, so that building it never interrupts someone scrolling through About Us
+    )
+    const cancelWait = whenIdle(() => near.observe(el)) // the top of the page always comes first
+    // Staying here sends the roller round again in the next colour, once the walls have been painted
+    const leave = onDwell(el, () => {
+      if (!scene.current || place.current < 0.4) return
+      const now = wallColours.findIndex(({ value }) => value === chosen.current)
+      paintWall(wallColours[(now + 1) % wallColours.length].value)
+    })
+    return () => {
+      cancelled = true
+      cancelWait()
+      clearTimeout(still)
+      stop()
+      leave()
+      near.disconnect()
+      scene.current?.destroy()
+      scene.current = null
+    }
+  }, [])
+
+  const goTo = (chapter: number) => {
+    const el = section.current!
+    const top = el.getBoundingClientRect().top + scrollY
+    scrollTo({ top: top + (el.offsetHeight - innerHeight) * (startOf(firstOf(chapter)) + 0.02) })
+  }
+
+  const chapter = phrases[phrase]?.chapter ?? 0
   return (
-    <section className="vm">
-      <div className="wrap">
-        <div className="vm-head">
-          <div>
+    <section className="vm paper" ref={section}>
+      <div className="vm-stage">
+        <div className="wrap vm-in">
+          <div className="vm-copy">
             <SectionTag n={3}>Vision and Mission</SectionTag>
             <RiseHeading before="What we" strong="work towards" />
-          </div>
-          <div className="vm-chapters" role="group" aria-label="Chapters">
-            {story.map(({ title }, i) => (
-              <button key={title} aria-pressed={i === chapter} onClick={() => show(firstOf(i))}>
-                {title}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div
-          className="film"
-          ref={stage}
-          data-chapter={chapter}
-          data-cursor="Next"
-          onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
-          onPointerUp={release}
-        >
-          {scenes.map((scene, i) => (
-            <div
-              key={scene.img}
-              className="film-frame"
-              data-frame={i}
-              data-on={i === current || undefined}
-              ref={(el) => void (frames.current[i] = el)}
-            >
-              <Photo name={scene.img} alt={scene.alt} sizes="(max-width: 640px) 130vw, 75vw" />
+            <div className="vm-chapters" role="group" aria-label="Chapters">
+              {visionMission.map(({ title }, i) => (
+                <button key={title} aria-pressed={i === chapter} onClick={() => goTo(i)}>
+                  {title}
+                </button>
+              ))}
             </div>
-          ))}
-          {story.map(({ title, scenes: phrases }, c) => (
-            <article key={title} className="film-text" data-on={c === chapter || undefined}>
-              <h3>{title}</h3>
-              <p>
-                {phrases.map(({ text }, i) => (
-                  <span key={text} data-on={firstOf(c) + i === current || undefined}>
-                    {text}{' '}
-                  </span>
-                ))}
-              </p>
-            </article>
-          ))}
-          <div className="film-bar">
-            <div className="film-marks" aria-hidden="true">
-              {scenes.map((scene, i) => (
-                <i
-                  key={scene.img}
-                  data-new={(i > 0 && scene.chapter !== scenes[i - 1].chapter) || undefined}
-                  ref={(el) => void (bars.current[i] = el)}
+            <div className="vm-words" ref={words}>
+              {visionMission.map(({ title, phrases: own }, c) => (
+                <article key={title} data-on={c === chapter || undefined}>
+                  <h3>{title}</h3>
+                  <p>
+                    {own.map((text, i) => (
+                      <span key={text} data-lit={firstOf(c) + i <= phrase || undefined}>
+                        {text}{' '}
+                      </span>
+                    ))}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <div className="vm-room" data-ready={ready || undefined}>
+            <div className="vm-canvas" ref={stage} data-cursor="Turn">
+              <Photo
+                name="room-shelves"
+                alt="Pink wall with wooden box shelves, plants and hanging lamps"
+                sizes="(max-width: 1200px) 100vw, 60vw"
+              />
+            </div>
+            <div className="vm-tools" role="group" aria-label="Wall colour">
+              <span>Paint the walls</span>
+              {wallColours.map(({ name, value }) => (
+                <button
+                  key={value}
+                  aria-label={name}
+                  aria-pressed={value === wall}
+                  style={{ background: value }}
+                  onClick={() => paintWall(value)}
                 />
               ))}
             </div>
-            <button aria-label="Previous scene" onClick={() => show(current - 1)}>
-              <Icon name="left" />
-            </button>
-            <button aria-label={playing ? 'Pause the story' : 'Play the story'} onClick={() => play(!playing)}>
-              <Icon name={playing ? 'pause' : 'play'} />
-            </button>
-            <button aria-label="Next scene" onClick={() => show(current + 1)}>
-              <Icon name="right" />
-            </button>
           </div>
         </div>
+        <div className="vm-line" aria-hidden="true" />
       </div>
     </section>
   )

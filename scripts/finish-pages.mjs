@@ -2,7 +2,7 @@
 import { copyFile, readdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const WIDTHS = [128, 256, 384, 640, 960, 1280, 1920] // must match next.config.ts
+const WIDTHS = [128, 256, 384, 512, 640, 800, 960, 1280, 1920] // must match next.config.ts
 const MOVED = {
   about: '/#about',
   products: '/#products',
@@ -18,7 +18,7 @@ await Promise.all(
     WIDTHS.map((width) =>
       sharp(media + file)
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 80 })
+        .webp({ quality: 75, effort: 6 })
         .toFile(media + file.replace(/\.webp$/, `-${width}.webp`)),
     ),
   ),

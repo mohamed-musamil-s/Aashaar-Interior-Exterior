@@ -1,3 +1,4 @@
+import { getImageProps } from 'next/image'
 // Every photo by file name. Next.js reads sizes from the files, so nothing shifts while loading.
 import carvedAfter from '@/assets/img/carved-after.webp'
 import carvedBefore from '@/assets/img/carved-before.webp'
@@ -110,3 +111,13 @@ export const images = {
 }
 
 export type ImageName = keyof typeof images
+
+/** Photo quality everywhere. Must be listed in next.config.ts and match scripts/finish-pages.mjs. */
+export const QUALITY = 75
+
+/** Address of a resized copy, for canvases and 3D scenes. `width` must be one of the sizes in next.config.ts. */
+export function photoUrl(name: ImageName, width: 640 | 800) {
+  const { props } = getImageProps({ src: images[name], alt: '', sizes: '100vw', quality: QUALITY })
+  const copy = props.srcSet?.split(', ').find((entry) => entry.endsWith(` ${width}w`))
+  return copy?.split(' ')[0] ?? props.src
+}
