@@ -1,4 +1,4 @@
-/* About: the years as a number filled with real work, then the story along a line of paint */
+/* About: the years as a number painted in thick strokes, then the story along a line of paint */
 .about {
   overflow: clip;
 }
@@ -17,19 +17,20 @@
   overflow: hidden;
   height: 78cqw;
   max-height: 34rem;
-  background: var(--color-soft);
+  /* The colour and the paint stop just inside the edge, so that no hairline of them shows around the box */
+  background: linear-gradient(var(--color-soft), var(--color-soft)) center / calc(100% - 6px) calc(100% - 6px) no-repeat #fff;
 }
 .ab-digits img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
   object-fit: cover;
 }
 .js .ab-digits img {
   visibility: hidden;
 }
-/* Black on white, screened over the photo: the white hides it and the black lets it through */
+/* Black on white, screened over the paint: the white hides it and the black lets it through */
 .ab-digits span {
   position: absolute;
   z-index: 1000;
@@ -39,16 +40,16 @@
   background: #fff;
   color: #000;
   mix-blend-mode: screen;
-  font-size: min(100cqw, 44rem);
+  font-size: min(108cqw, 47rem);
   font-weight: 600;
   line-height: 0;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .ab-years p {
   font-size: clamp(1.25rem, 2.3vw, 2.1rem);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.018em;
   line-height: 1.2;
   color: var(--color-ink);
   text-align: center;
@@ -66,7 +67,7 @@
   color: var(--color-ink);
   font-size: clamp(2rem, 3.4vw, 3.25rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.022em;
   line-height: 1.15;
 }
 .ab-story {
@@ -127,7 +128,7 @@
   color: var(--color-ink);
   font-size: clamp(1.6rem, 2.6vw, 2.4rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   margin-bottom: 0.625rem;
 }
 .ab-text p + p {
@@ -253,7 +254,7 @@ html:not(.js) .ab-line {
   font-size: clamp(1.35rem, min(2.2vw, 4.2svh), 2.1rem);
   font-weight: 500;
   line-height: 1.38;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 .vm-words span {
   color: color-mix(in srgb, var(--color-ink) 64%, white);
@@ -429,7 +430,7 @@ html:not(.js) .ab-line {
 @media (min-width: 1001px) {
   .why .swash {
     display: inline-block;
-    margin-block: 0;
+    margin: 0 0 0 0.12em;
   }
 }
 .board {
@@ -481,7 +482,7 @@ html:not(.js) .ab-line {
   transform: rotate(180deg);
   font-size: clamp(2rem, 3.9vw, 3.5rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.022em;
   line-height: 1;
   text-align: right;
 }
@@ -722,7 +723,7 @@ html:not(.js) .board-in {
 .bf-text h3 {
   font-size: clamp(1.7rem, 3.3vw, 3rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.022em;
   line-height: 1.14;
   margin-bottom: 1rem;
 }
@@ -769,7 +770,7 @@ html:not(.js) .board-in {
   color: var(--color-ink);
   font-size: 1.6rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .polish-bar button {

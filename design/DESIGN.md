@@ -33,7 +33,7 @@ What is Aashaar's own: logo, colours, words, photos, paint artwork, before and a
 | Paper | `#f5f4ef` | Soft section background                                  |
 | White | `#ffffff` | Base, cards, menu bar                                    |
 
-Type: Poppins, already used by both sites. H1 42 to 80 px, H2 32 to 60 px, H3 22 to 30 px, body 17 px.
+Type: Bricolage Grotesque (free, SIL Open Font License), chosen by comparing six fonts on the real pages. H1 42 to 80 px, H2 32 to 60 px, H3 22 to 30 px, body 17 px.
 Grid: 1440 px maximum, 60 px side margins, 24 px gaps. Layouts change at 1000 px and 640 px.
 The logo always sits on white or paper, because its black letters would disappear on dark.
 
@@ -93,7 +93,7 @@ With reduced motion switched on, everything is shown at once and the slides do n
 
 Asked for by the user. These replace the About Us, Vision and Mission, and Why Choose Us entries above.
 
-- **About Us:** the years of experience as a very large number filled with real work, then the client's full account of the company in three stops along a line of paint that a roller lays down as the page scrolls.
+- **About Us:** the years of experience as a very large number painted in thick brush strokes of blue, amber and navy, then the client's full account of the company in three stops along a line of paint that a roller lays down as the page scrolls.
 - **Vision and Mission:** now has the 3D room that was in About Us. Each phrase lights up as the room is painted, furnished and lit. The short film is gone.
 - **Why Choose Us:** three painted boards that slide open. Security is masked off with tape, Quality is polished from raw wood, Efficiency is uncovered by five columns at once.
 - **FAQs:** a wall of paint shade cards. Picking a question spreads its colour over the wall with the answer on it.

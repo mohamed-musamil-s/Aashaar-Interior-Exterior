@@ -21,7 +21,7 @@
   --color-line: color-mix(in srgb, #11284b 13%, transparent);
   --color-soft: color-mix(in srgb, #2a62ab 13%, white);
 
-  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
   --text-h1: clamp(2.1rem, min(5.2vw, 10.2svh), 5rem);
   --text-h2: clamp(1.85rem, 1.45rem + 2.55vw, 3.75rem);
   --text-h3: clamp(1.3rem, 1.15rem + 0.85vw, 1.9rem);

@@ -102,8 +102,8 @@ export const aboutStory = [
   },
 ] satisfies { when: string; text: string[]; img: ImageName; alt: string }[]
 
-/** Photos that fill the years of experience, one after another. Strong colours keep the number easy to read. */
-export const yearPhotos = ['hero-wood', 'hero-water', 'green-room', 'carved-after'] satisfies ImageName[]
+/** Coats of paint that fill the years of experience, one after another, in the site's own colours. */
+export const yearCoats = ['coat-1', 'coat-2', 'coat-3'] satisfies ImageName[]
 
 /** Brand colours the visitor can roll onto the 3D room. */
 export const wallColours = [

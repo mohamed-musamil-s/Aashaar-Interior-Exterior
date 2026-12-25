@@ -81,26 +81,26 @@ h3 {
 h1 {
   font-size: var(--text-h1);
   line-height: 1.14;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
 }
 h2 {
   font-weight: 600;
   font-size: var(--text-h2);
   line-height: 1.18;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.022em;
 }
 @media (max-width: 640px) {
   h1 {
-    letter-spacing: -0.042em;
+    letter-spacing: -0.021em;
   }
   h2 {
-    letter-spacing: -0.035em;
+    letter-spacing: -0.018em;
   }
 }
 h3 {
   font-size: var(--text-h3);
   line-height: 1.25;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   font-weight: 500;
 }
 ul,

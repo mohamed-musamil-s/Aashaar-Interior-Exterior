@@ -317,7 +317,7 @@
     color: var(--color-ink);
     font-size: 1.35rem;
     font-weight: 500;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
   }
   .m-card nav a:last-child {
     border-bottom: 0;
@@ -627,7 +627,7 @@ html:not(.opening) .intro-logo:not([data-painted]) {
 .foot h2 {
   font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   line-height: 1.4;
   margin-bottom: 0.625rem;
 }

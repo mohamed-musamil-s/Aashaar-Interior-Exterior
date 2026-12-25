@@ -15,7 +15,7 @@
 .swash.inline {
   display: inline-block;
   margin-block: 0;
-  margin-right: 0.32em;
+  margin-right: 0.42em;
 }
 .swash::before,
 .paint > span::before {

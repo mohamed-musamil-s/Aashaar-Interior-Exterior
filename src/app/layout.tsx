@@ -9,14 +9,11 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { site } from '@/content/site'
 import './globals.css'
 
-const poppins = localFont({
-  variable: '--font-poppins',
-  src: [
-    { path: '../assets/fonts/poppins-latin-400-normal.woff2', weight: '400' },
-    { path: '../assets/fonts/poppins-latin-500-normal.woff2', weight: '500' },
-    { path: '../assets/fonts/poppins-latin-600-normal.woff2', weight: '600' },
-    { path: '../assets/fonts/poppins-latin-600-italic.woff2', weight: '600', style: 'italic' },
-  ],
+/** Bricolage Grotesque: one file for every weight, and its letters get tighter by themselves at large sizes. */
+const bricolage = localFont({
+  variable: '--font-bricolage',
+  src: '../assets/fonts/bricolage-grotesque-latin.woff2',
+  weight: '200 800',
 })
 
 export const metadata: Metadata = {
@@ -61,7 +58,7 @@ const business = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={poppins.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={bricolage.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }} />

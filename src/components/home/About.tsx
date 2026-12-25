@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Photo } from '@/components/ui/Photo'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag, twoDigits } from '@/components/ui/SectionTag'
-import { aboutStory, yearPhotos } from '@/content/home'
+import { aboutStory, yearCoats } from '@/content/home'
 import { onDwell } from '@/lib/dwell'
 import { EASE, EASE_CSS, prefersStill } from '@/lib/motion'
 
@@ -33,7 +33,7 @@ function route(area: HTMLElement, photos: HTMLElement[]) {
   return `M${-edge} ${a.y}H${g1 - r}Q${g1} ${a.y} ${g1} ${a.y + r}V${b.y - r}Q${g1} ${b.y} ${g1 + r} ${b.y}H${g2 - r}Q${g2} ${b.y} ${g2} ${b.y - r}V${c.y + r}Q${g2} ${c.y} ${g2 + r} ${c.y}H${box.width + edge}`
 }
 
-/** The years as a number filled with real work, then the company's story along a line of fresh paint. */
+/** The years as a number painted in thick brush strokes, then the company's story along a line of fresh paint. */
 export function About({ years: total }: { years: number }) {
   const digits = useRef<HTMLDivElement>(null)
   const years = useRef<HTMLSpanElement>(null)
@@ -43,13 +43,13 @@ export function About({ years: total }: { years: number }) {
   const roller = useRef<SVGGElement>(null)
   const [seen, setSeen] = useState(false)
 
-  // The number counts up while a photo fills it. Staying on it brings in the next photo.
+  // The number counts up while paint is brushed across it. Staying on it brings on the next coat.
   useEffect(() => {
     if (prefersStill()) return
     const box = digits.current!
     const number = years.current!
     let running: ReturnType<typeof animate> | undefined
-    let photo = 0
+    let coat = 0
     let layer = 1
     const count = () => {
       running?.stop()
@@ -65,8 +65,8 @@ export function About({ years: total }: { years: number }) {
       img.style.visibility = 'visible'
       img.animate(
         [
-          { clipPath: 'inset(100% 0 0 0)', scale: '1.3' },
-          { clipPath: 'inset(0)', scale: '1' },
+          { clipPath: 'polygon(0 0, 0 0, -30% 100%, -30% 100%)', scale: '1.12' },
+          { clipPath: 'polygon(0 0, 130% 0, 100% 100%, -30% 100%)', scale: '1' },
         ],
         { duration: 1700, easing: EASE_CSS },
       )
@@ -82,9 +82,9 @@ export function About({ years: total }: { years: number }) {
       { amount: 0.4 },
     )
     const leave = onDwell(box, () => {
-      const photos = box.querySelectorAll('img')
-      photo = (photo + 1) % photos.length
-      fill(photos[photo])
+      const coats = box.querySelectorAll('img')
+      coat = (coat + 1) % coats.length
+      fill(coats[coat])
       count()
     })
     return () => {
@@ -157,7 +157,7 @@ export function About({ years: total }: { years: number }) {
       <div className="wrap ab-top">
         <div className="ab-years">
           <div className="ab-digits" ref={digits} data-scene>
-            {yearPhotos.slice(0, seen ? undefined : 1).map((name) => (
+            {yearCoats.slice(0, seen ? undefined : 1).map((name) => (
               <Photo key={name} name={name} alt="" sizes="(max-width: 640px) 120vw, 50vw" />
             ))}
             <span ref={years}>{total}</span>

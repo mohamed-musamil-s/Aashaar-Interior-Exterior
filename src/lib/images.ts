@@ -2,6 +2,9 @@ import { getImageProps } from 'next/image'
 // Every photo by file name. Next.js reads sizes from the files, so nothing shifts while loading.
 import carvedAfter from '@/assets/img/carved-after.webp'
 import carvedBefore from '@/assets/img/carved-before.webp'
+import coat1 from '@/assets/img/coat-1.webp'
+import coat2 from '@/assets/img/coat-2.webp'
+import coat3 from '@/assets/img/coat-3.webp'
 import colourRooms from '@/assets/img/colour-rooms.webp'
 import covered from '@/assets/img/covered.webp'
 import doorAfter from '@/assets/img/door-after.webp'
@@ -58,6 +61,9 @@ import workWood4 from '@/assets/img/work-wood-4.webp'
 export const images = {
   'carved-after': carvedAfter,
   'carved-before': carvedBefore,
+  'coat-1': coat1,
+  'coat-2': coat2,
+  'coat-3': coat3,
   'colour-rooms': colourRooms,
   covered: covered,
   'door-after': doorAfter,
