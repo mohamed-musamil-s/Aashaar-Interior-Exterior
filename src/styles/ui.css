@@ -114,6 +114,21 @@
 .arrow svg {
   width: 1.375rem;
 }
+/* Icons: a line in the text colour, and one part painted. Set --paint where amber would not show. */
+.icon {
+  stroke-width: 1.7;
+}
+.icon .paint {
+  fill: var(--paint, var(--color-amber));
+  stroke: none;
+}
+.icon .touch {
+  stroke: var(--paint, var(--color-amber));
+}
+.icon .solid {
+  fill: currentColor;
+  stroke: none;
+}
 .btn i svg {
   transition: transform 0.5s var(--ease-paint);
 }
@@ -160,7 +175,7 @@
   .btn.amber:hover {
     background: #fff;
   }
-  .btn:hover i svg {
+  .btn:hover i [data-icon] {
     transform: rotate(45deg);
   }
   .btn:hover .roll span {

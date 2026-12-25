@@ -1,5 +1,6 @@
 // The story, promises and list of work come from the company's own brochure and flyer (in the Works gallery) and its FAQs.
 // Spelling and grammar tidied, facts unchanged.
+import type { IconName } from '@/components/ui/Icons'
 import type { ImageName } from '@/lib/images'
 
 export const story = [
@@ -77,25 +78,9 @@ export const belief: [plain: string, marked: string][] = [
   ['from start to finish.', ''],
 ]
 
-export const values: [title: string, text: string, icon: string][] = [
-  [
-    'We keep our word',
-    'We know how crucial it is to stay true to deadlines and keep our word to clients.',
-    'M5 6.5h14V20H5ZM5 10.5h14M8.5 4v4M15.5 4v4M9 15l2.2 2.2L15.5 13',
-  ],
-  [
-    'We take responsibility',
-    'Our people are accountable for their work, and ready to deal with any issue or concern.',
-    'M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6ZM9 11.8l2.2 2.2 4-4.2',
-  ],
-  [
-    'We listen',
-    'Each customer’s desires and demands are their own. We start with yours.',
-    'M4.5 5h15v11H12l-4.5 4v-4h-3ZM8.5 9h7M8.5 12h4.5',
-  ],
-  [
-    'We share what we know',
-    'Our experts guide you to the right paint, finish and colour for your project.',
-    'M9.5 17.5h5M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2v1h5v-1c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3.5Z',
-  ],
+export const values: [title: string, text: string, icon: IconName][] = [
+  ['We keep our word', 'We know how crucial it is to stay true to deadlines and keep our word to clients.', 'calendar'],
+  ['We take responsibility', 'Our people are accountable for their work, and ready to deal with any issue or concern.', 'shield'],
+  ['We listen', 'Each customer’s desires and demands are their own. We start with yours.', 'talk'],
+  ['We share what we know', 'Our experts guide you to the right paint, finish and colour for your project.', 'shades'],
 ]

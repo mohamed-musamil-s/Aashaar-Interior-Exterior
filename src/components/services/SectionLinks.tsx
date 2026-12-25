@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '@/components/ui/Icons'
 import { serviceSections } from '@/content/site'
 import { prefersStill } from '@/lib/motion'
 
@@ -32,8 +33,9 @@ export function SectionLinks() {
   return (
     <nav className="chips" aria-label="Services on this page">
       <div ref={row}>
-        {serviceSections.map(({ id, label }) => (
+        {serviceSections.map(({ id, label, icon }) => (
           <a key={id} href={`#${id}`} className={id === current ? 'on' : undefined} aria-current={id === current || undefined}>
+            <Icon name={icon} />
             {label}
           </a>
         ))}

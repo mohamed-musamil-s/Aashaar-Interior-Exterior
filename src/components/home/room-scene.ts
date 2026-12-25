@@ -27,6 +27,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { loadTexture } from '@/lib/load-texture'
 import { follow } from '@/lib/motion'
+import { keepSharp } from '@/lib/sharp'
 
 const INK = '#11284b'
 const BLUE = '#2a62ab'
@@ -59,7 +60,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
  */
 export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: string): Promise<RoomScene> {
   const load = async (url: string) => {
-    const texture = await loadTexture(url)
+    const texture = await loadTexture(url, true)
     texture.colorSpace = SRGBColorSpace
     return texture
   }
@@ -70,8 +71,7 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  let sharpness = Math.min(devicePixelRatio, 1.75)
-  renderer.setPixelRatio(sharpness)
+  const sharp = keepSharp(renderer)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
 
@@ -90,7 +90,7 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     parent.add(mesh)
     return mesh
   }
-  const box = (w: number, h: number, d: number, r = 0) => (r ? new RoundedBoxGeometry(w, h, d, 3, r) : new BoxGeometry(w, h, d))
+  const box = (w: number, h: number, d: number, r = 0) => (r ? new RoundedBoxGeometry(w, h, d, 6, r) : new BoxGeometry(w, h, d))
   const group = (x: number, y: number, z: number) => {
     const g = new Group()
     g.position.set(x, y, z)
@@ -127,16 +127,22 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
           `#include <common>
           uniform vec3 from, to; uniform float rolled;
           float hsh(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-          float ns(float x) { float i = floor(x), f = fract(x); return mix(hsh(i), hsh(i + 1.), f * f * (3. - 2. * f)); }`,
+          float ns(float x) { float i = floor(x), f = fract(x); return mix(hsh(i), hsh(i + 1.), f * f * (3. - 2. * f)); }
+          float painted(vec2 at) {
+            float col = floor(at.x + (ns(at.y * 14.) - .5) * .14);
+            float way = mod(col, 2.) < .5 ? at.y : 1. - at.y;
+            float edge = (ns(at.x * 15.) - .5) * .09 + (ns(at.x * 5. + col) - .5) * .08;
+            float wet = rolled * ${COLUMNS}. - col - way + edge * step(.001, rolled) * step(rolled, .999) + step(.999, rolled);
+            return smoothstep(0., .012, wet);
+          }`,
         )
         .replace(
           '#include <color_fragment>',
-          `float along = (${offset.toFixed(1)} + vUv.x * .5) * ${COLUMNS}.;
-          float col = floor(along + (ns(vUv.y * 14.) - .5) * .14);
-          float way = mod(col, 2.) < .5 ? vUv.y : 1. - vUv.y;
-          float edge = (ns(along * 34.) - .5) * .14 + (ns(along * 9. + col) - .5) * .1;
-          float wet = rolled * ${COLUMNS}. - col - way + edge * step(.001, rolled) * step(rolled, .999);
-          diffuseColor.rgb = mix(from, to, smoothstep(0., .015, wet)) * (.985 + .03 * ns(along * 40.));`,
+          `// Four looks at every pixel, so the edge of the paint is smooth
+          vec2 at = vec2((${offset.toFixed(1)} + vUv.x * .5) * ${COLUMNS}., vUv.y), dx = dFdx(at), dy = dFdy(at);
+          float coat = (painted(at + dx * .125 + dy * .375) + painted(at - dx * .125 - dy * .375)
+            + painted(at + dx * .375 - dy * .125) + painted(at - dx * .375 + dy * .125)) * .25;
+          diffuseColor.rgb = mix(from, to, coat) * (.985 + .03 * ns(at.x * 40.));`,
         )
     }
     // Each wall needs its own program, because the offset is written into the shader
@@ -150,11 +156,11 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   left.castShadow = back.castShadow = false
 
   const roller = group(0, 0, 0)
-  const drum = add(new CylinderGeometry(0.13, 0.13, 0.52, 20), mats.amber, [0, 0, 0.14], roller)
+  const drum = add(new CylinderGeometry(0.13, 0.13, 0.52, 48), mats.amber, [0, 0, 0.14], roller)
   drum.rotation.z = Math.PI / 2
   add(box(0.03, 0.03, 0.3), mats.metal, [0.31, 0, 0.27], roller)
   add(box(0.34, 0.03, 0.03), mats.metal, [0.16, 0, 0.42], roller)
-  const pole = add(new CylinderGeometry(0.03, 0.03, 1.5, 10), mats.ink, [0, -0.62, 0.72], roller)
+  const pole = add(new CylinderGeometry(0.03, 0.03, 1.5, 20), mats.ink, [0, -0.62, 0.72], roller)
   pole.rotation.x = -0.46
   const placeRoller = (p: number) => {
     roller.visible = p > 0 && p < 1
@@ -181,9 +187,9 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     [1.05, 1.5, mats.amber],
     [1.75, 1.65, mats.ink],
   ] as const) {
-    add(new CylinderGeometry(0.2, 0.2, 0.38, 24), mats.paper, [x, 0.19, z], kit)
-    add(new CylinderGeometry(0.17, 0.17, 0.02, 24), mat, [x, 0.385, z], kit)
-    add(new CylinderGeometry(0.203, 0.203, 0.2, 24), mat, [x, 0.17, z], kit)
+    add(new CylinderGeometry(0.2, 0.2, 0.38, 48), mats.paper, [x, 0.19, z], kit)
+    add(new CylinderGeometry(0.17, 0.17, 0.02, 48), mat, [x, 0.385, z], kit)
+    add(new CylinderGeometry(0.203, 0.203, 0.2, 48), mat, [x, 0.17, z], kit)
   }
   steps.push((p) => {
     const t = 1 - smooth(part(p, 0.36, 0.44))
@@ -204,8 +210,8 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     })
   }
   const skirting = group(0, 0, 0)
-  add(box(SIZE, 0.2, 0.05), mats.paper, [0, 0.13, -SIZE / 2 + 0.03], skirting)
-  add(box(0.05, 0.2, SIZE), mats.paper, [-SIZE / 2 + 0.03, 0.13, 0], skirting)
+  add(box(SIZE, 0.2, 0.07), mats.paper, [0, 0.13, -SIZE / 2 + 0.03], skirting)
+  add(box(0.07, 0.2, SIZE), mats.paper, [-SIZE / 2 + 0.03, 0.13, 0], skirting)
   steps.push((p) => (skirting.visible = p > 0.5))
 
   // The door is a real one: raw wood, then the same door after polishing
@@ -222,8 +228,8 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   steps.push((p) => ((polished.material as MeshStandardMaterial).opacity = smooth(part(p, 0.5, 0.6))))
 
   // Furniture
-  const rug = add(new CylinderGeometry(1.5, 1.5, 0.03, 56), mats.blue, [0.1, 0.055, 0.5])
-  const rugEdge = add(new TorusGeometry(1.36, 0.02, 8, 64), mats.paper, [0, 0.02, 0], rug)
+  const rug = add(new CylinderGeometry(1.5, 1.5, 0.03, 128), mats.blue, [0.1, 0.055, 0.5])
+  const rugEdge = add(new TorusGeometry(1.36, 0.02, 12, 160), mats.paper, [0, 0.02, 0], rug)
   rugEdge.rotation.x = Math.PI / 2
   arrive(rug, 0.5, 0.58, 0)
 
@@ -237,10 +243,10 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   arrive(sofa, 0.54, 0.64)
 
   const table = group(0.1, 0, 0.5)
-  add(new CylinderGeometry(0.62, 0.62, 0.07, 48), paint(WOOD[2], 0.5), [0, 0.5, 0], table)
+  add(new CylinderGeometry(0.62, 0.62, 0.07, 96), paint(WOOD[2], 0.5), [0, 0.5, 0], table)
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI * 2) / 3
-    add(new CylinderGeometry(0.03, 0.02, 0.5, 8), mats.ink, [Math.cos(a) * 0.38, 0.25, Math.sin(a) * 0.38], table)
+    add(new CylinderGeometry(0.03, 0.02, 0.5, 20), mats.ink, [Math.cos(a) * 0.38, 0.25, Math.sin(a) * 0.38], table)
   }
   add(box(0.42, 0.05, 0.3), mats.amber, [-0.12, 0.56, 0.06], table).rotation.y = 0.4
   add(box(0.38, 0.05, 0.28), mats.blue, [-0.12, 0.61, 0.06], table).rotation.y = 0.2
@@ -260,8 +266,8 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
       add(box(0.045, h, 0.3), plank, [x + (e * w) / 2, y, 0], shelf)
     }
   }
-  add(new SphereGeometry(0.12, 20, 14), mats.amber, [-0.62, -0.07, 0], shelf)
-  add(new CylinderGeometry(0.06, 0.1, 0.26, 18), mats.ink, [0.02, 0.36, 0], shelf)
+  add(new SphereGeometry(0.12, 40, 28), mats.amber, [-0.62, -0.07, 0], shelf)
+  add(new CylinderGeometry(0.06, 0.1, 0.26, 40), mats.ink, [0.02, 0.36, 0], shelf)
   for (let i = 0; i < 4; i++)
     add(box(0.06, 0.24 + (i % 2) * 0.05, 0.2), i % 2 ? mats.paper : mats.blue, [0.44 + i * 0.075, -0.06, 0], shelf)
   arrive(shelf, 0.62, 0.7, 0.8)
@@ -281,14 +287,14 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   const glow = new MeshStandardMaterial({ color: AMBER, emissive: AMBER, emissiveIntensity: 0, roughness: 0.6 })
   const bulb = new MeshBasicMaterial({ color: '#fff3d6' })
   const lamp = group(2.35, 0, 1.4)
-  add(new CylinderGeometry(0.26, 0.28, 0.05, 28), mats.ink, [0, 0.07, 0], lamp)
-  add(new CylinderGeometry(0.022, 0.022, 1.7, 10), mats.ink, [0, 0.9, 0], lamp)
-  add(new CylinderGeometry(0.22, 0.38, 0.46, 32, 1, true), glow, [0, 1.85, 0], lamp).castShadow = false
+  add(new CylinderGeometry(0.26, 0.28, 0.05, 64), mats.ink, [0, 0.07, 0], lamp)
+  add(new CylinderGeometry(0.022, 0.022, 1.7, 20), mats.ink, [0, 0.9, 0], lamp)
+  add(new CylinderGeometry(0.22, 0.38, 0.46, 72, 1, true), glow, [0, 1.85, 0], lamp).castShadow = false
   arrive(lamp, 0.66, 0.74)
   const pendant = group(0.1, HEIGHT - 0.7, 0.5)
-  add(new CylinderGeometry(0.01, 0.01, 1.5, 6), mats.ink, [0, 1, 0], pendant)
-  add(new SphereGeometry(0.34, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), glow, [0, 0, 0], pendant).castShadow = false
-  add(new SphereGeometry(0.1, 16, 12), bulb, [0, 0.02, 0], pendant).castShadow = false
+  add(new CylinderGeometry(0.012, 0.012, 1.5, 12), mats.ink, [0, 1, 0], pendant).castShadow = false
+  add(new SphereGeometry(0.34, 72, 32, 0, Math.PI * 2, 0, Math.PI / 2), glow, [0, 0, 0], pendant).castShadow = false
+  add(new SphereGeometry(0.1, 32, 20), bulb, [0, 0.02, 0], pendant).castShadow = false
   arrive(pendant, 0.74, 0.82, 1)
 
   // Light
@@ -296,7 +302,7 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
   const sun = new DirectionalLight('#ffffff', 2.4)
   sun.position.set(5, 8, 5.5)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.mapSize.setScalar(2048)
   sun.shadow.radius = 5
   sun.shadow.normalBias = 0.03
   Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 20 })
@@ -330,21 +336,10 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
     renderer.render(scene, camera)
   }
   let last = 0
-  let pace = 16
-  /** Draws fewer pixels when the device cannot keep up. */
-  const keepPace = (now: number) => {
-    const gap = now - last
-    last = now
-    if (gap > 250) return // the first frame after a rest
-    pace += (gap - pace) * 0.1
-    if (pace < 26 || sharpness <= 0.6) return
-    sharpness = Math.max(0.6, sharpness * 0.75)
-    pace = 16
-    renderer.setPixelRatio(sharpness)
-  }
   const tick = (now: number) => {
     const gap = now - last
-    keepPace(now)
+    last = now
+    sharp.pace(gap)
     shown += (story - shown) * follow(0.14, gap)
     turned += (turn - turned) * follow(0.12, gap)
     const moving = Math.abs(story - shown) > 0.0004 || Math.abs(turn - turned) > 0.0006
@@ -352,21 +347,25 @@ export async function createRoom(stage: HTMLElement, photos: RoomPhotos, wall: s
       shown = story
       turned = turn
     }
+    const more = visible && (moving || repainting)
+    if (!more) sharp.rest()
     draw()
-    frame = visible && (moving || repainting) ? requestAnimationFrame(tick) : 0
+    frame = more ? requestAnimationFrame(tick) : 0
   }
   let visible = true
   const wake = () => {
-    if (!frame && visible) frame = requestAnimationFrame(tick)
+    if (frame || !visible) return
+    sharp.move()
+    frame = requestAnimationFrame(tick)
   }
 
   const fit = (paint = true) => {
     const { clientWidth: w, clientHeight: h } = stage
     if (!w || !h) return
-    renderer.setSize(w, h, false)
+    sharp.fit(w, h)
     camera.aspect = w / h
     // Far enough back for the whole room to fit, whichever way round the stage is
-    const distance = Math.max(16.8, 21.5 / camera.aspect)
+    const distance = Math.max(16.8, 22.5 / camera.aspect)
     camera.position.set(0.62, 0.44, 0.65).normalize().multiplyScalar(distance).add(look)
     camera.lookAt(look)
     camera.updateProjectionMatrix()

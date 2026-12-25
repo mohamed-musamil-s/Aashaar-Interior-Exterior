@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Fragment } from 'react'
 import { LogoLink } from '@/components/brand/LogoLink'
-import { InstagramIcon, WhatsAppIcon } from '@/components/ui/Icons'
+import { Icon, InstagramIcon, WhatsAppIcon } from '@/components/ui/Icons'
 import { CurrentYear } from '@/components/ui/CurrentYear'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { nav, site, social } from '@/content/site'
@@ -40,10 +40,19 @@ export function Footer() {
         <div className="f-list f-con" data-rise>
           <h2>Contact</h2>
           <address>
-            <Address />
+            <Icon name="pin" />
+            <span>
+              <Address />
+            </span>
           </address>
-          <a href={`tel:${site.tel}`}>{site.phone}</a>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={`tel:${site.tel}`}>
+            <Icon name="phone" />
+            {site.phone}
+          </a>
+          <a href={`mailto:${site.email}`}>
+            <Icon name="mail" />
+            {site.email}
+          </a>
         </div>
         <div className="f-list f-social" data-rise>
           <h2>Follow us</h2>
@@ -68,7 +77,10 @@ export function Footer() {
           <p>
             Copyright © <CurrentYear built={new Date().getFullYear()} /> Aashaar Interior
           </p>
-          <a href="#top">Back to top</a>
+          <a href="#top">
+            Back to top
+            <Icon name="up" />
+          </a>
         </div>
       </div>
     </footer>

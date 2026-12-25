@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '@/components/ui/Icons'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag } from '@/components/ui/SectionTag'
 import { SmartLink } from '@/components/ui/SmartLink'
@@ -30,9 +31,7 @@ export function Standards() {
               <svg className="drips" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 0H400V18Q392 40 380 18 366 6 350 22 338 58 324 22 300 4 276 14 262 34 248 14 220 2 190 18 176 52 160 18 130 4 100 12 84 38 70 12 46 2 26 16 14 30 0 10Z" />
               </svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon} />
-              </svg>
+              <Icon name={icon} />
               <h3>{t}</h3>
               <p>{d}</p>
               <SmartLink href={href}>{link}</SmartLink>

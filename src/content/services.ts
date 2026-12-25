@@ -1,4 +1,5 @@
 // Words are taken from aashaar.in; spelling and grammar tidied, facts unchanged.
+import type { IconName } from '@/components/ui/Icons'
 import type { ImageName } from '@/lib/images'
 
 export type Pair = [title: string, text: string]
@@ -155,27 +156,27 @@ export const wallpaper: Pair[] = [
 ]
 
 /** From the FAQs and the company brochure. */
-export const standards: { t: string; d: string; link: string; href: string; icon: string }[] = [
+export const standards: { t: string; d: string; link: string; href: string; icon: IconName }[] = [
   {
     t: 'Careful preparation',
     d: 'Furniture and fittings are covered and masked first. Then cracks are treated, filled and sanded before any paint goes on.',
     link: 'See the seven steps',
     href: '/about#how-we-work',
-    icon: 'M4 9.5h16v5H4ZM7 9.5V7h10v2.5M9 14.5v5.5M15 14.5v3.5M12 14.5v2.5',
+    icon: 'tape',
   },
   {
     t: 'Trained, insured team',
     d: 'Trained painters and carpenters, led by a site in charge with regular supervision. The team members are covered with insurance.',
     link: 'See our works',
     href: '/works',
-    icon: 'M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6ZM9 11.8l2.2 2.2 4-4.2',
+    icon: 'crew',
   },
   {
     t: 'Eco-friendly paints',
     d: 'All the painting products we offer are eco-friendly and green assured, from leading brands such as Asian Paints and Dr. Fixit.',
     link: 'Compare paints',
     href: '/services#types-of-paints',
-    icon: 'M5 19C4 10 9 5 20 4.5 20 15 15.5 19.5 8 17.5M5 20.5C6.5 15 10 11.5 14.5 9.5',
+    icon: 'leaf',
   },
 ]
 

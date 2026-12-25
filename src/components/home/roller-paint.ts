@@ -37,7 +37,7 @@ export async function createRollerPaint(stage: HTMLElement, photos: HTMLImageEle
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 2), 3))
   const uniforms = {
     a: { value: textures[0] },
     b: { value: textures[0] },

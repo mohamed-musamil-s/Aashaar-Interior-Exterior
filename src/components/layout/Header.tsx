@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { LogoLink } from '@/components/brand/LogoLink'
 import { ButtonLink } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icons'
 import { nav, serviceSections } from '@/content/site'
 import { MobileMenu } from './MobileMenu'
 
@@ -34,6 +35,7 @@ export function Header() {
                   <div>
                     {serviceSections.map((s) => (
                       <Link key={s.id} href={`/services#${s.id}`}>
+                        <Icon name={s.icon} />
                         {s.label}
                       </Link>
                     ))}

@@ -1,3 +1,5 @@
+import type { IconName } from '@/components/ui/Icons'
+
 // Words are taken from aashaar.in; spelling and grammar tidied, facts unchanged.
 export const site = {
   name: 'Aashaar Trading and Services',
@@ -15,19 +17,19 @@ export const site = {
   offer: { label: 'Special Offer', value: '10% OFF', text: 'on your next purchase', cta: 'Claim now' },
 }
 
-export const nav = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Works', href: '/works' },
-  { label: 'Services', href: '/services' },
-  { label: 'Contact', href: '/contact' },
+export const nav: { label: string; href: string; icon: IconName }[] = [
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'About', href: '/about', icon: 'shop' },
+  { label: 'Works', href: '/works', icon: 'works' },
+  { label: 'Services', href: '/services', icon: 'roller' },
+  { label: 'Contact', href: '/contact', icon: 'mail' },
 ]
 export const serviceSections = [
-  { label: 'Types of Paints', id: 'types-of-paints', img: 'green-room' },
-  { label: 'Interior and Exterior', id: 'interior-exterior', img: 'interior' },
-  { label: 'Wooden Surface', id: 'wooden-surface', img: 'wood' },
-  { label: 'Waterproofing', id: 'waterproofing', img: 'water' },
-  { label: 'Wallpaper', id: 'wallpaper', img: 'wallpaper' },
+  { label: 'Types of Paints', id: 'types-of-paints', img: 'green-room', icon: 'tin' },
+  { label: 'Interior and Exterior', id: 'interior-exterior', img: 'interior', icon: 'brush' },
+  { label: 'Wooden Surface', id: 'wooden-surface', img: 'wood', icon: 'wood' },
+  { label: 'Waterproofing', id: 'waterproofing', img: 'water', icon: 'water' },
+  { label: 'Wallpaper', id: 'wallpaper', img: 'wallpaper', icon: 'wallpaper' },
 ] as const
 // Only accounts that exist. Add Facebook, YouTube and so on here once there is a real link.
 export const social = [

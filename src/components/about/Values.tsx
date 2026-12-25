@@ -2,6 +2,7 @@
 
 import { animate, inView, scroll } from 'motion'
 import { Fragment, useEffect, useRef } from 'react'
+import { Icon } from '@/components/ui/Icons'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag } from '@/components/ui/SectionTag'
 import { belief, values } from '@/content/about'
@@ -75,9 +76,7 @@ export function Values() {
           {values.map(([title, text, icon]) => (
             <li key={title}>
               <i aria-hidden="true" />
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon} />
-              </svg>
+              <Icon name={icon} />
               <h3>{title}</h3>
               <p>{text}</p>
             </li>

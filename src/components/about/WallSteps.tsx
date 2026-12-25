@@ -2,6 +2,7 @@
 
 import { inView } from 'motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Icon } from '@/components/ui/Icons'
 import { Photo } from '@/components/ui/Photo'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag } from '@/components/ui/SectionTag'
@@ -109,7 +110,10 @@ export function WallSteps() {
               <Photo name="wall-done" alt="" sizes="(max-width: 1000px) 100vw, 60vw" />
             </div>
             {state !== 'waiting' && (
-              <button onClick={control}>{{ playing: 'Pause', paused: 'Continue', done: 'Watch again' }[state]}</button>
+              <button onClick={control}>
+                <Icon name={({ playing: 'pause', paused: 'play', done: 'again' } as const)[state]} />
+                {{ playing: 'Pause', paused: 'Continue', done: 'Watch again' }[state]}
+              </button>
             )}
           </div>
           <ol className="au-steps">

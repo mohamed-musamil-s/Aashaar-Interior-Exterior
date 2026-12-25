@@ -3,16 +3,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-import { Icon, WhatsAppIcon, type IconName } from '@/components/ui/Icons'
+import { Icon, WhatsAppIcon } from '@/components/ui/Icons'
 import { SmartLink } from '@/components/ui/SmartLink'
-import { site } from '@/content/site'
+import { nav, site } from '@/content/site'
 
-const tabs: { label: string; href: string; icon: IconName }[] = [
-  { label: 'Home', href: '/', icon: 'home' },
-  { label: 'Works', href: '/works', icon: 'works' },
-  { label: 'Services', href: '/services', icon: 'roller' },
-  { label: 'Contact', href: '/contact', icon: 'mail' },
-]
+// Four fit beside WhatsApp. About is in the menu.
+const tabs = nav.filter(({ label }) => label !== 'About')
 
 /** How long the page must rest before the bar comes back */
 const REST = 500
@@ -28,7 +24,7 @@ export function TabBar() {
     const onScroll = () => {
       const now = performance.now()
       // A single jump, such as opening another page, is not scrolling
-      if (now - last < 150) {
+      if (now - last < 400) {
         bar.current?.setAttribute('data-away', '')
         clearTimeout(timer)
         timer = setTimeout(() => bar.current?.removeAttribute('data-away'), REST)

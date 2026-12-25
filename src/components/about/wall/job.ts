@@ -52,6 +52,7 @@ import {
   WINDOW,
 } from './plan'
 import { buildRoom, LAMP, SOFA, TRAY } from './room'
+import { keepSharp } from '@/lib/sharp'
 import { makeStrip } from './strip'
 import { createSurface, makeGrain } from './surface'
 
@@ -74,8 +75,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   const renderer = new WebGLRenderer({ canvas, antialias: true })
-  let sharpness = Math.min(devicePixelRatio, small ? 1.75 : 2)
-  renderer.setPixelRatio(sharpness)
+  const sharp = keepSharp(renderer)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   renderer.toneMapping = NeutralToneMapping
@@ -92,7 +92,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
 
   const grain = makeGrain()
   await breathe()
-  const surface = createSurface(renderer, grain, small ? 1280 : 2048)
+  const surface = createSurface(renderer, grain, small ? 1600 : 3072)
   const wall = new Mesh(new PlaneGeometry(WIDTH, HEIGHT), surface.material)
   wall.position.y = HEIGHT / 2
   wall.receiveShadow = true
@@ -438,6 +438,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
     room.kit.position.set(0, Math.sin(set * Math.PI) * 0.12, (1 - set) * 3)
     dropCrumbs(t)
     ;(dust.material as ShaderMaterial).uniforms.t.value = t
+    ;(dust.material as ShaderMaterial).uniforms.scale.value = canvas.height / (Math.tan((camera.fov * Math.PI) / 360) * 2)
     dust.visible = t > STARTS[1] && t < STARTS[4] + 2
 
     scraper.visible = knife.visible = block.visible = roller.visible = false
@@ -471,19 +472,17 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
   const fit = (paint = true) => {
     const { clientWidth: w, clientHeight: h } = stage
     if (!w || !h) return
-    renderer.setSize(w, h, false)
+    sharp.fit(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     // The wall fills the picture, and its ends are never seen
     const reach = Math.tan((camera.fov * Math.PI) / 360) * 2
     far = Math.min(4.7 / (reach * camera.aspect), 3.25 / reach)
-    ;(dust.material as ShaderMaterial).uniforms.scale.value = (h * renderer.getPixelRatio()) / reach
     if (paint && !frame) draw()
   }
 
   let frame = 0
   let last = 0
-  let pace = 16
   let until = END
   let step = 6
   let playing = false
@@ -492,14 +491,8 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
     const gap = now - last
     last = now
     clock = Math.min(until, clock + Math.min(gap, 70) / 1000)
-    if (gap < 250) pace += (gap - pace) * 0.08
-    if (pace > 27 && sharpness > 0.75) {
-      // Fewer pixels when the device cannot keep up
-      sharpness = Math.max(0.75, sharpness * 0.8)
-      pace = 16
-      renderer.setPixelRatio(sharpness)
-      fit(false)
-    }
+    sharp.pace(gap)
+    if (clock >= until) sharp.rest()
     draw()
     const at = clock < 0 ? -1 : STARTS.findLastIndex((start) => clock > start)
     if (at !== step && at >= -1) tell.step((step = at))
@@ -512,6 +505,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
   const wake = () => {
     if (frame || !playing || !visible) return
     last = performance.now()
+    sharp.move()
     frame = requestAnimationFrame(tick)
   }
   const rest = () => {
@@ -550,6 +544,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
     pause() {
       playing = false
       rest()
+      if (sharp.rest()) draw()
     },
     resume() {
       playing = true
@@ -560,6 +555,7 @@ export async function createJob(stage: HTMLElement, tell: Listener): Promise<Wal
       playing = false
       step = at
       clock = STARTS[at] + LENGTHS[at]
+      sharp.rest()
       draw()
     },
     destroy() {

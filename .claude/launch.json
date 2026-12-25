@@ -21,21 +21,18 @@
         "dev",
         "--",
         "--port",
-        "5173"
+        "5101"
       ],
-      "port": 5173
+      "port": 5101
     },
     {
       "name": "built-site",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",
-        "start",
-        "--",
-        "--port",
-        "4173"
+        "start"
       ],
-      "port": 4173
+      "port": 5100
     }
   ]
 }

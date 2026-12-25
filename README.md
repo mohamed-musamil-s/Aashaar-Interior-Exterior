@@ -4,9 +4,9 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Motion, Anime.js and Three.js.
 
 ```bash
 npm install
-npm run dev        # development, http://localhost:3000
+npm run dev        # development, http://localhost:5100
 npm run build      # production build
-npm run start      # serve the production build
+npm run start      # serve the production build, http://localhost:5100
 npm run lint
 npm run typecheck
 ```

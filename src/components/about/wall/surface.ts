@@ -73,8 +73,7 @@ export function makeGrain() {
 }
 
 /** The damage. Red is the crack itself, green the groove a scraper opens along it, blue is missing plaster. */
-function makeDamage() {
-  const scale = 360
+function makeDamage(scale: number) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * scale
   canvas.height = HEIGHT * scale
@@ -273,7 +272,7 @@ function makeMarks(renderer: WebGLRenderer, grain: Texture, width: number) {
 /** Old plaster that is scraped, filled, sanded, primed and painted wherever a tool has touched it. */
 export function createSurface(renderer: WebGLRenderer, grain: Texture, width: number) {
   const marks = makeMarks(renderer, grain, width)
-  const damage = makeDamage()
+  const damage = makeDamage(Math.max(360, Math.min(520, width / WIDTH)))
   const uniforms = {
     grain: { value: grain },
     damage: { value: damage },

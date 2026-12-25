@@ -30,7 +30,7 @@ export function PolishDoor() {
     let running: ReturnType<typeof animate> | undefined
 
     const cover = () => {
-      const ratio = Math.min(devicePixelRatio, 2)
+      const ratio = Math.min(Math.max(devicePixelRatio, 2), 3)
       const { clientWidth: w, clientHeight: h } = area
       if (!w || !raw) return
       el.width = w * ratio

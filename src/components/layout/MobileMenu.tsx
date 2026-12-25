@@ -59,8 +59,9 @@ export function MobileMenu({ path }: { path: string }) {
       <div className="m-scrim" onClick={close} />
       <div ref={card} id="menu" className="m-card" inert={!open} onClick={(e) => (e.target as Element).closest('a') && close()}>
         <nav aria-label="Mobile">
-          {nav.map(({ label, href }) => (
+          {nav.map(({ label, href, icon }) => (
             <Link key={href} href={href} aria-current={href === path ? 'page' : undefined}>
+              <Icon name={icon} />
               <span>{label}</span>
               <Icon name="arrow" />
             </Link>
