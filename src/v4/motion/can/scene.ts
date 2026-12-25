@@ -31,6 +31,7 @@ import {
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { keepSharp } from '@/lib/sharp'
+import { breathe } from '../loop'
 
 /*
  * The can of paint in the contact section. White base is poured in when it is first seen. The three main answers then pour
@@ -45,8 +46,13 @@ export type CanScene = {
   /** -1…1 on each axis */
   setPointer: (x: number, y: number) => void
   resize: (w: number, h: number) => void
-  /** Pass `jump` to go straight to the current state (reduced motion). */
-  render: (time: number, jump?: boolean) => void
+  /**
+   * `gap` is the time since the last frame. Pass `jump` to go straight to the current state (reduced motion).
+   * Says whether something still moves.
+   */
+  render: (gap: number, jump?: boolean) => boolean
+  /** Readies the graphics card without holding up the page. Wait for this before the first `render`. */
+  ready: () => Promise<unknown>
   dispose: () => void
 }
 
@@ -55,21 +61,25 @@ const POUR = { x: 0.14, z: -0.08 }
 const TOP = 5.4 // where the poured paint comes from, above the picture
 const { lerp, smoothstep, clamp } = MathUtils
 
-export function createCanScene(
+/** Built in steps, with a pause after each, so the page never stops answering while it is made. */
+export async function createCanScene(
   host: HTMLElement,
   { light = false, logo, onLogo }: { light?: boolean; logo: string; onLogo: () => void },
-): CanScene {
+): Promise<CanScene> {
   const renderer = new WebGLRenderer({
     antialias: true,
     alpha: true,
     powerPreference: light ? 'low-power' : 'high-performance',
   })
-  const sharp = keepSharp(renderer)
+  const sharp = keepSharp(renderer, 1920 * 1200)
+  renderer.debug.checkShaderErrors = false // asking for errors makes the page wait for the graphics card
   renderer.toneMapping = NeutralToneMapping // keeps the paint and the logo in their own colours
   renderer.toneMappingExposure = 0.92
   renderer.shadowMap.enabled = true
   host.prepend(renderer.domElement)
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%'
+
+  await breathe()
 
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
@@ -77,6 +87,7 @@ export function createCanScene(
   scene.environment = env.texture
   scene.environmentIntensity = 0.62
   pmrem.dispose()
+  await breathe()
   const camera = new PerspectiveCamera(30, 1, 0.1, 60)
 
   const sun = new DirectionalLight('#fff3df', 2)
@@ -183,6 +194,8 @@ export function createCanScene(
   )
   label.position.y = 0.98
   label.rotation.y = Math.PI
+
+  await breathe()
 
   // The wire handle hangs down in front, held by two ears
   const wire = new CatmullRomCurve3(
@@ -339,17 +352,22 @@ export function createCanScene(
   const white = new Color('#f8f5ec')
   const amber = new Color('#ee9a16')
   let dirty = true
-  let last = 0
+  let clock = 0 // stands still while nothing is drawn
+  let settled: ReturnType<typeof setTimeout> | undefined
+  /** Once nothing has moved for a while: one last frame, in full detail if a slow device had lowered it */
+  const settle = () => {
+    if (sharp.rest()) renderer.render(scene, camera)
+  }
   let aspect = 1
   let angle = 0
   let stirring = 0
   let landed = 0
 
-  const render = (time: number, jump = false) => {
-    const gap = time - last
+  const render = (gap: number, jump = false) => {
     const dt = Math.min(gap / 1000, 0.05) || 0.016
-    if (!jump && gap < 1000) sharp.pace(gap)
-    last = time
+    clock += dt
+    clearTimeout(settled)
+    if (!jump) sharp.pace(gap)
     const ease = (rate: number) => (jump ? 1 : 1 - Math.exp(-dt * rate))
     const walk = (from: number, to: number, up: number) => (jump ? to : from + clamp(to - from, -dt * 1.4, dt * up))
 
@@ -361,7 +379,7 @@ export function createCanScene(
     pointer.x += (pointer.tx - pointer.x) * ease(4)
     pointer.y += (pointer.ty - pointer.y) * ease(4)
 
-    const t = jump ? 0 : time / 1000
+    const t = jump ? 0 : clock
     const [colourIn, stirred, blended] = [0, 1, 2].map((n) => clamp(now.answers - n, 0, 1))
     const filled = smoothstep(now.base, 0.12, 1)
     const level = lerp(0.35, 1.36, filled) + 0.24 * smoothstep(colourIn, 0.12, 1)
@@ -424,8 +442,19 @@ export function createCanScene(
       .multiplyScalar(away)
       .add(at)
     camera.lookAt(at)
+    const moves =
+      !jump &&
+      (now.base !== goal.base ||
+        now.answers !== goal.answers ||
+        now.closed !== goal.closed ||
+        u.uRipple.value > 0.004 ||
+        stirring > 0.004 ||
+        (landed > 0 && landed < 1) ||
+        Math.hypot(pointer.tx - pointer.x, pointer.ty - pointer.y) > 0.002)
     renderer.render(scene, camera)
+    if (!moves) settled = setTimeout(settle, 600)
     dirty = false
+    return moves
   }
 
   return {
@@ -454,10 +483,10 @@ export function createCanScene(
       camera.updateProjectionMatrix()
       dirty = true
     },
-    render: (time, jump) => {
-      if (!jump || dirty) render(time, jump)
-    },
+    render: (gap, jump) => (!jump || dirty) && render(gap, jump),
+    ready: () => renderer.compileAsync(scene, camera),
     dispose: () => {
+      clearTimeout(settled)
       gone = true
       scene.traverse((o) => {
         if (!(o instanceof Mesh)) return

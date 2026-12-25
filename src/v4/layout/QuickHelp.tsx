@@ -27,23 +27,35 @@ export function QuickHelp() {
   const service = services.find((s) => isOpen(s.href, path))?.name
 
   useEffect(() => {
-    let raf = 0
-    const check = () => {
-      raf = 0
-      const contact = document.getElementById('contact')?.getBoundingClientRect()
-      const footer = document.querySelector('footer')?.getBoundingClientRect()
-      const h = innerHeight
-      const covers = contact && contact.top < h * 0.85 && contact.bottom > h * 0.3
-      setShown(scrollY > h * 0.9 && !(footer && footer.top < h - 24) && !covers)
+    // Watched by the browser, so nothing has to be measured while the page scrolls
+    const over = new Set<Element>()
+    let past = false
+    const show = () => setShown(past && !over.size)
+    const watch = (selector: string, rootMargin: string) => {
+      const el = document.querySelector(selector)
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) over[e.isIntersecting ? 'add' : 'delete'](e.target)
+          show()
+        },
+        { rootMargin },
+      )
+      if (el) io.observe(el)
+      return () => io.disconnect()
     }
-    const later = () => void (raf ||= requestAnimationFrame(check))
-    later()
-    addEventListener('scroll', later, { passive: true })
-    addEventListener('resize', later)
+    const stop = [watch('#contact', '-30% 0px -15% 0px'), watch('footer', '0px 0px -24px 0px')]
+    const check = () => {
+      if (past === scrollY > innerHeight * 0.9) return
+      past = !past
+      show()
+    }
+    check()
+    addEventListener('scroll', check, { passive: true })
+    addEventListener('resize', check)
     return () => {
-      cancelAnimationFrame(raf)
-      removeEventListener('scroll', later)
-      removeEventListener('resize', later)
+      stop.forEach((end) => end())
+      removeEventListener('scroll', check)
+      removeEventListener('resize', check)
     }
   }, [path])
 

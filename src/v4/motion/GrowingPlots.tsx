@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { createLoop } from './loop'
 import { useStill } from './use-still'
 
 const COLS = 13
@@ -58,9 +59,7 @@ export function GrowingPlots({ className = '' }: { className?: string }) {
     let unit = 0 // half the width of a plot
     let ox = 0
     let oy = 0
-    let raf = 0
-    let near = false
-    let last = 0
+    let clock = 0
     let wake = 0 // 0…1: the button is hovered or focused
     let wakeTo = 0
     const mouse = { x: 0, y: 0, on: false }
@@ -218,16 +217,21 @@ export function GrowingPlots({ className = '' }: { className?: string }) {
       }
       if (!still) drawRoller()
     }
-    const frame = (time: number) => {
-      raf = near && !still ? requestAnimationFrame(frame) : 0
-      const dt = Math.min((time - last) / 1000, 0.05)
-      last = time
-      draw(time / 1000, dt)
-    }
+    const loop = createLoop(
+      canvas,
+      (gap) => {
+        if (still) return false
+        const dt = Math.min(gap / 1000, 0.05)
+        clock += dt
+        draw(clock, dt)
+        return true
+      },
+      12, // 60 frames a second are enough for a roller
+    )
     const size = () => {
       w = canvas.clientWidth
       h = canvas.clientHeight
-      const dpr = Math.min(window.devicePixelRatio, 2)
+      const dpr = Math.min(window.devicePixelRatio, 2, Math.sqrt((1920 * 1200) / (w * h || 1)))
       canvas.width = w * dpr
       canvas.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -255,22 +259,15 @@ export function GrowingPlots({ className = '' }: { className?: string }) {
       wakeTo = 0
     }
     const button = section.querySelector('a')
-    const io = new IntersectionObserver(([e]) => {
-      near = e.isIntersecting
-      if (near && !raf && !still) raf = requestAnimationFrame(frame)
-    })
     const resize = new ResizeObserver(size)
     size()
-    io.observe(canvas)
     resize.observe(canvas)
     section.addEventListener('pointermove', move)
     section.addEventListener('pointerleave', leave)
     for (const n of ['pointerenter', 'focus']) button?.addEventListener(n, wakeOn)
     for (const n of ['pointerleave', 'blur']) button?.addEventListener(n, wakeOff)
     return () => {
-      near = false
-      cancelAnimationFrame(raf)
-      io.disconnect()
+      loop.stop()
       resize.disconnect()
       section.removeEventListener('pointermove', move)
       section.removeEventListener('pointerleave', leave)

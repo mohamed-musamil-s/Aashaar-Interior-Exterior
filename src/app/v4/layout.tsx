@@ -10,6 +10,7 @@ import { Header } from '@/v4/layout/Header'
 import { Providers } from '@/v4/layout/Providers'
 import { QuickHelp } from '@/v4/layout/QuickHelp'
 import { quote } from '@/v4/links'
+import { RestOffscreen } from '@/v4/motion/RestOffscreen'
 import '@/v4/v4.css'
 
 export const metadata: Metadata = sharedMetadata
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<'/v4'>) {
           </main>
           <Footer />
           <QuickHelp />
+          <RestOffscreen />
         </Providers>
       </body>
     </html>

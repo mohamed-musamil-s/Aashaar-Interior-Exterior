@@ -41,6 +41,12 @@ Each has its own root layout and stylesheet, so a change to one never affects th
 | The parent address                            | `PARENT` in `src/lib/routes.ts`, and rename the folder `src/app/v4` to match      |
 | The "page not found" page                     | `src/v4/pages/NotFound.tsx`                                                       |
 
+To keep scrolling smooth:
+
+- Draw with `createLoop()` from `src/v4/motion/loop.ts`. It sleeps while nothing moves or the section is off the screen. Build 3D scenes with `prepare()` from the same file, which waits for a quiet moment.
+- Photos that drift with the scroll (`src/v4/motion/Parallax.tsx`) are moved by the browser, without scripts. Boxes around them need `overflow-clip`, not `overflow-hidden`.
+- Sections far off the screen are not drawn (`src/v4/motion/RestOffscreen.tsx`).
+
 Use `useStill()` from `src/v4/motion/use-still.ts`, not Motion's `useReducedMotion`, to check for reduced motion.
 
 ## Where things are

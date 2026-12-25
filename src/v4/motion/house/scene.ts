@@ -57,15 +57,20 @@ export type HouseScene = {
   setPointer: (x: number, y: number) => void
   /** Centres the house in the free area between `left` and the right edge, moved down by `shiftY` (share of the height). */
   resize: (width: number, height: number, left: number, shiftY: number) => void
-  render: (time: number) => void
-  /** True while something moves by itself, such as the rain */
-  busy: () => boolean
+  /**
+   * `gap` is the time since the last frame, `moving` whether the page is still changing the progress. Says whether
+   * something in the scene moves by itself, such as the view or the rain.
+   */
+  render: (gap: number, moving?: boolean) => boolean
+  /** Readies the graphics card without holding up the page. Wait for this before the first `render`. */
+  ready: () => Promise<unknown>
   dispose: () => void
 }
 
 export function createHouseScene(host: HTMLElement, { light = false }: { light?: boolean } = {}): HouseScene {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: light ? 'low-power' : 'high-performance' })
-  const sharp = keepSharp(renderer)
+  const sharp = keepSharp(renderer, 2560 * 1440)
+  renderer.debug.checkShaderErrors = false // asking for errors makes the page wait for the graphics card
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.15
   renderer.shadowMap.enabled = true
@@ -81,6 +86,7 @@ export function createHouseScene(host: HTMLElement, { light = false }: { light?:
   const sun = new DirectionalLight(0xfff3e0, 3)
   sun.position.set(9, 15, 11)
   sun.castShadow = true
+  sun.shadow.autoUpdate = false // only when the house changes, not when the view does
   sun.shadow.mapSize.setScalar(light ? 1024 : 2048)
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 45 })
   sun.shadow.normalBias = 0.04
@@ -665,11 +671,19 @@ export function createHouseScene(host: HTMLElement, { light = false }: { light?:
   /* ---------- Frame ---------- */
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
   let fit = 1
-  let last = 0
+  let settled: ReturnType<typeof setTimeout> | undefined
+  /** Once nothing has moved for a while: one last frame, in full detail if a slow device had lowered it */
+  const settle = () => {
+    if (sharp.rest()) renderer.render(scene, camera)
+  }
   const target = new Vector3()
 
   return {
-    setProgress: (p) => void tl.seek(Math.min(Math.max(p, 0), 1) * STAGES * UNIT),
+    setProgress: (p) => {
+      tl.seek(Math.min(Math.max(p, 0), 1) * STAGES * UNIT)
+      sun.shadow.needsUpdate = true
+    },
+    ready: () => renderer.compileAsync(scene, camera),
     setPointer: (x, y) => {
       pointer.tx = x
       pointer.ty = y
@@ -682,14 +696,13 @@ export function createHouseScene(host: HTMLElement, { light = false }: { light?:
       camera.setViewOffset(w, h, -left / 2, -shiftY * h, w, h)
       camera.updateProjectionMatrix()
     },
-    render: (time) => {
-      const gap = time - last
-      last = time
-      if (gap > 0 && gap < 1000) sharp.pace(gap)
+    render: (gap, moving = false) => {
+      clearTimeout(settled)
+      sharp.pace(gap)
       const near = follow(0.05, gap)
       pointer.x += (pointer.tx - pointer.x) * near
       pointer.y += (pointer.ty - pointer.y) * near
-      const az = cam.az + pointer.x * 0.12 + (light ? 0 : Math.sin(time / 5200) * 0.025)
+      const az = cam.az + pointer.x * 0.12
       const el = cam.el - pointer.y * 0.05
       const r = cam.r * fit
       target.set(0, cam.y, 0)
@@ -697,10 +710,13 @@ export function createHouseScene(host: HTMLElement, { light = false }: { light?:
       camera.lookAt(target)
       for (const o of parts) o.visible = Math.min(o.scale.x, o.scale.y, o.scale.z) > 0.002
       pour(Math.min(Math.max(gap, 0), 50) / 1000)
+      const moves = wet.v > 0.01 || Math.hypot(pointer.tx - pointer.x, pointer.ty - pointer.y) > 0.002
       renderer.render(scene, camera)
+      if (!moves && !moving) settled = setTimeout(settle, 600)
+      return moves
     },
-    busy: () => wet.v > 0.01,
     dispose: () => {
+      clearTimeout(settled)
       tl.cancel()
       geometries.forEach((g) => g.dispose())
       fans.dispose()

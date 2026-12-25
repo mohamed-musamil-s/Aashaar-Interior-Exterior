@@ -49,7 +49,7 @@ export function PhotoReveal({ children, className = '' }: { children: ReactNode;
       initial="hidden"
       whileInView="shown"
       viewport={{ once: true, margin: '0px 0px -15% 0px' }}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative overflow-clip ${className}`}
     >
       <motion.div variants={clip} className="size-full">
         <motion.div variants={zoom} className="size-full">

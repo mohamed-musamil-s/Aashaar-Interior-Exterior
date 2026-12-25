@@ -6,9 +6,10 @@ const MOST_PIXELS = 3840 * 2160
 /**
  * Keeps a 3D canvas as sharp as the screen, or sharper on ordinary screens. A device that cannot keep up draws a
  * little less detail while things move, never so little that it shows, and full detail again once they stop.
+ * `pixels` is the most it may draw at once.
  * Only a computer without a working graphics card moves in less detail than that, and only for as long as it is slow.
  */
-export function keepSharp(renderer: WebGLRenderer) {
+export function keepSharp(renderer: WebGLRenderer, pixels = MOST_PIXELS) {
   let full = 2
   let least = 1.25
   let level = 1
@@ -22,7 +23,7 @@ export function keepSharp(renderer: WebGLRenderer) {
   return {
     /** The canvas is this many CSS pixels large. */
     fit(width: number, height: number) {
-      const room = Math.sqrt(MOST_PIXELS / (width * height))
+      const room = Math.sqrt(pixels / (width * height))
       full = Math.min(Math.max(devicePixelRatio, 2), 3, room)
       least = Math.min(full, Math.max(1.25, devicePixelRatio * 0.7))
       apply()

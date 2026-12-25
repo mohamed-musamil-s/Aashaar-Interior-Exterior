@@ -44,75 +44,91 @@ export function createHero(
   let last = 0
   let raf = 0
   let visible = true
-  let top = 0
+  let [top, wide, tall] = [0, 0, 0] // where the frame is on the page, and its size
   let touched = [55, 45]
 
   /** The lower edge of a wallpaper: each strip hangs a little further than the next. */
   const hang = (value: number) => Array.from({ length: DROPS }, (_, i) => clamp(value * 2 - (i / (DROPS - 1)) * 1))
   const newest = () => papers.reduce((a, p, i) => (Number(p.style.zIndex) > Number(papers[a].style.zIndex) ? i : a), 0)
 
+  /** Writes a style only when it has changed, so the browser has nothing to do while the picture stands still */
+  const written = new Map<HTMLElement, Record<string, string>>()
+  const put = (el: HTMLElement, name: string, value: string) => {
+    let known = written.get(el)
+    if (!known) written.set(el, (known = {}))
+    if (known[name] === value) return
+    known[name] = value
+    el.style.setProperty(name, value)
+  }
+
   const apply = (gap: number) => {
     // 0 until the photo nears the top of the screen, 1 once it has scrolled away
-    const box = frame.getBoundingClientRect()
-    const scrolled = clamp((Math.min(top, 120) - box.top) / Math.max(box.height, 1))
-    const wide = frame.clientWidth
+    const scrolled = clamp((Math.min(top, 120) - top + scrollY) / Math.max(tall, 1))
     const x = -mouse.x * 9 - look.zoom * wide * 0.1
-    const y = -mouse.y * 5 + scrolled * 40 - look.zoom * frame.clientHeight * 0.1
+    const y = -mouse.y * 5 + scrolled * 40 - look.zoom * tall * 0.1
     const move = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(1 + look.zoom * 0.34 + scrolled * 0.03).toFixed(4)})`
-    rooms.forEach((r) => (r.style.transform = move))
-    outline.style.transform = `translate3d(${(mouse.x * 8).toFixed(2)}px,${(mouse.y * 6 - scrolled * 60).toFixed(2)}px,0)`
+    rooms.forEach((r) => put(r, 'transform', move))
+    put(outline, 'transform', `translate3d(${(mouse.x * 8).toFixed(2)}px,${(mouse.y * 6 - scrolled * 60).toFixed(2)}px,0)`)
     // The whole frame leans a little towards the mouse
-    frame.style.transform = touch
-      ? ''
-      : `perspective(1500px) rotateY(${(mouse.x * 2.2).toFixed(3)}deg) rotateX(${(-mouse.y * 1.4).toFixed(3)}deg)`
+    if (!touch)
+      put(
+        frame,
+        'transform',
+        `perspective(1500px) rotateY(${(mouse.x * 2.2).toFixed(2)}deg) rotateX(${(-mouse.y * 1.4).toFixed(2)}deg)`,
+      )
 
     // The room sinks and the terrace above it comes into view, with the slab between them
-    floor0.style.transform = `translate3d(0,${(look.rise * 108).toFixed(2)}%,0)`
-    slab.style.transform = `translate3d(0,${(look.rise * 1350).toFixed(1)}%,0)`
-    terrace.style.transform = `translate3d(0,${((look.rise - 1) * 108).toFixed(2)}%,0)`
-    terrace.style.visibility = slab.style.visibility = look.rise > 0.001 ? 'visible' : 'hidden'
+    put(floor0, 'transform', `translate3d(0,${(look.rise * 108).toFixed(2)}%,0)`)
+    put(slab, 'transform', `translate3d(0,${(look.rise * 1350).toFixed(1)}%,0)`)
+    put(terrace, 'transform', `translate3d(0,${((look.rise - 1) * 108).toFixed(2)}%,0)`)
+    put(terrace, 'visibility', look.rise > 0.001 ? 'visible' : 'hidden')
+    put(slab, 'visibility', look.rise > 0.001 ? 'visible' : 'hidden')
     if (look.rise > 0.001) rain.draw(look.rain, HORIZON, gap)
 
-    plan.style.visibility = look.plan > 0.001 ? 'visible' : 'hidden'
-    plan.style.clipPath = `inset(0 0 ${((1 - look.plan) * 100).toFixed(2)}% 0)`
-    edge.style.opacity = look.plan > 0.002 && look.plan < 0.998 ? '1' : '0'
-    edge.style.top = `${look.plan * 100}%`
+    put(plan, 'visibility', look.plan > 0.001 ? 'visible' : 'hidden')
+    put(plan, 'clip-path', `inset(0 0 ${((1 - look.plan) * 100).toFixed(2)}% 0)`)
+    put(edge, 'opacity', look.plan > 0.002 && look.plan < 0.998 ? '1' : '0')
+    put(edge, 'top', `${look.plan * 100}%`)
 
-    raw.style.opacity = look.raw.toFixed(3)
-    raw.style.visibility = look.raw > 0.001 && look.polish < 0.999 ? 'visible' : 'hidden'
+    put(raw, 'opacity', look.raw.toFixed(3))
+    put(raw, 'visibility', look.raw > 0.001 && look.polish < 0.999 ? 'visible' : 'hidden')
     const wiped = look.polish * 130
-    raw.style.clipPath = `polygon(${wiped}% 0%,100% 0%,100% 100%,${wiped - 28}% 100%)`
+    put(raw, 'clip-path', `polygon(${wiped}% 0%,100% 0%,100% 100%,${wiped - 28}% 100%)`)
     // Light runs over the wood just behind the polish
-    shine.style.opacity = (look.raw * Math.sin(clamp(look.polish) * Math.PI)).toFixed(3)
-    shine.style.setProperty('--at', `${(wiped - 22).toFixed(2)}%`)
+    put(shine, 'opacity', (look.raw * Math.sin(clamp(look.polish) * Math.PI)).toFixed(3))
+    put(shine, '--at', `${(wiped - 22).toFixed(2)}%`)
 
     sweeps.forEach((s, i) => {
       // Each colour shows between its own brush edge and the next one's
       const [a, b] = [brush[`c${i + 1}`] * 125, brush[`c${i}`] * 125]
-      s.style.visibility = b > a ? 'visible' : 'hidden'
-      s.style.clipPath = `polygon(${a}% 0%,${b}% 0%,${b - 22}% 100%,${a - 22}% 100%)`
+      put(s, 'visibility', b > a ? 'visible' : 'hidden')
+      put(s, 'clip-path', `polygon(${a}% 0%,${b}% 0%,${b - 22}% 100%,${a - 22}% 100%)`)
     })
     const front = newest()
     papers.forEach((p, i) => {
       const ends = hang(hung[`p${i}`])
-      p.style.visibility = ends[0] > 0 ? 'visible' : 'hidden'
+      put(p, 'visibility', ends[0] > 0 ? 'visible' : 'hidden')
       const points = ends.flatMap((end, n) =>
         [n, n + 1].map((side) => `${((side / DROPS) * 100).toFixed(2)}% ${(end * 82).toFixed(2)}%`),
       )
-      p.style.clipPath = `polygon(0% 0%,${points.join(',')},100% 0%)`
+      put(p, 'clip-path', `polygon(0% 0%,${points.join(',')},100% 0%)`)
       if (i === front)
         rolls.forEach((roll, n) => {
-          roll.style.visibility = ends[n] > 0.01 && ends[n] < 0.99 ? 'visible' : 'hidden'
-          roll.style.top = `${(ends[n] * 82).toFixed(2)}%`
+          put(roll, 'visibility', ends[n] > 0.01 && ends[n] < 0.99 ? 'visible' : 'hidden')
+          put(roll, 'top', `${(ends[n] * 82).toFixed(2)}%`)
         })
     })
 
-    lens.style.visibility = ring.style.visibility = mouse.lens > 1 && look.plan < 0.5 ? 'visible' : 'hidden'
-    ring.style.width = ring.style.height = `${(mouse.lens * 2).toFixed(1)}px`
-    ring.style.transform = `translate3d(${(mouse.px - mouse.lens).toFixed(1)}px,${(mouse.py - mouse.lens).toFixed(1)}px,0)`
-    lens.style.setProperty('--r', `${mouse.lens.toFixed(1)}px`)
-    lens.style.setProperty('--x', `${mouse.px.toFixed(1)}px`)
-    lens.style.setProperty('--y', `${mouse.py.toFixed(1)}px`)
+    const looking = mouse.lens > 1 && look.plan < 0.5 ? 'visible' : 'hidden'
+    put(lens, 'visibility', looking)
+    put(ring, 'visibility', looking)
+    if (looking === 'hidden') return
+    put(ring, 'width', `${(mouse.lens * 2).toFixed(1)}px`)
+    put(ring, 'height', `${(mouse.lens * 2).toFixed(1)}px`)
+    put(ring, 'transform', `translate3d(${(mouse.px - mouse.lens).toFixed(1)}px,${(mouse.py - mouse.lens).toFixed(1)}px,0)`)
+    put(lens, '--r', `${mouse.lens.toFixed(1)}px`)
+    put(lens, '--x', `${mouse.px.toFixed(1)}px`)
+    put(lens, '--y', `${mouse.py.toFixed(1)}px`)
   }
 
   const run = <T extends Running>(a: T) => (running.add(a), a)
@@ -124,7 +140,8 @@ export function createHero(
     paused = on
     tell.paused(on)
   }
-  const fill = (share: number) => bars.forEach((b) => (b.style.scale = `${Number(b.dataset.bar) === current ? share : 0} 1`))
+  const fill = (share: number) =>
+    bars.forEach((b) => put(b, 'scale', `${Number(b.dataset.bar) === current ? share.toFixed(2) : 0} 1`))
   /** The visitor has taken over: stop the cycle and whatever is still moving. */
   const hold = () => {
     pause(true)
@@ -276,7 +293,7 @@ export function createHero(
     const near = follow(0.06, gap)
     mouse.x += (mouse.tx - mouse.x) * near
     mouse.y += (mouse.ty - mouse.y) * near
-    mouse.lens += (mouse.on * Math.min(frame.clientWidth * 0.17, 130) - mouse.lens) * follow(0.12, gap)
+    mouse.lens += (mouse.on * Math.min(wide * 0.17, 130) - mouse.lens) * follow(0.12, gap)
     if (!paused) {
       spent += gap / 1000
       const done = Math.min(spent / SCENES[current].seconds, 1)
@@ -287,8 +304,9 @@ export function createHero(
   }
 
   const size = () => {
-    top = frame.getBoundingClientRect().top + scrollY
-    rain.resize(frame.clientWidth, frame.clientHeight)
+    top = page.getBoundingClientRect().top + scrollY
+    ;[wide, tall] = [frame.clientWidth, frame.clientHeight]
+    rain.resize(wide, tall)
     if (still) apply(0.016)
   }
   const move = (e: PointerEvent) => {

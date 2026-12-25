@@ -7,6 +7,7 @@ import type { ServiceName } from '@/lib/routes'
 import type { HouseScene } from '../motion/house/scene'
 import { service } from '../services'
 import { Pic } from '../ui/Pic'
+import { createLoop, prepare } from '../motion/loop'
 import { useStill } from '../motion/use-still'
 
 /**
@@ -58,11 +59,7 @@ export function BuildStory() {
     if (!el || !box) return
     let scene: HouseScene | null = null
     let gone = false
-    let loading = false
-    let near = false
-    let raf = 0
     let now = -1
-    let last = 0
     const phone = window.matchMedia('(width < 64rem)')
     const short = window.matchMedia('(height < 30rem) and (width >= 36rem)') // same as `short:` in v4.css
     const touch = window.matchMedia('(pointer: coarse)').matches
@@ -82,68 +79,54 @@ export function BuildStory() {
       scene.resize(w, h, beside ? textEnd : 0, beside ? 0.03 : still ? 0.02 : -0.06)
       if (still) scene.render(0)
     }
-    const frame = (time: number) => {
-      raf = near && !still ? requestAnimationFrame(frame) : 0
+    const loop = createLoop(el, (gap) => {
+      if (still) return false
       const p = progress()
       // Ease towards the scroll position, so a mouse wheel does not make the build jump.
-      const next = now < 0 ? p : now + (p - now) * follow(0.11, time - last)
-      last = time
+      const next = now < 0 ? p : now + (p - now) * follow(0.11, gap)
       const moved = Math.abs(next - now) > 0.00005
-      now = moved ? next : now
       if (moved) {
+        now = next
         scene?.setProgress(now)
         setActive(Math.min(Math.floor(now * stages.length), stages.length - 1))
         bar.current?.style.setProperty('scale', `1 ${now}`)
       }
-      // Touch devices only redraw while something changes, to spare the battery.
-      if (scene && (moved || !touch || scene.busy())) scene.render(time)
-    }
-    const start = () => {
-      if (!raf && !gone) raf = requestAnimationFrame(frame)
-    }
+      return scene?.render(gap, moved) || moved
+    })
     const load = async () => {
-      if (loading) return
-      loading = true
       try {
         const { createHouseScene } = await import('../motion/house/scene')
         if (gone) return
-        scene = createHouseScene(box, { light: touch })
+        const made = createHouseScene(box, { light: touch })
+        made.setProgress(still ? 1 : progress())
+        await made.ready()
+        if (gone) return made.dispose()
+        scene = made
         size()
-        now = -1
-        if (still) {
-          scene.setProgress(1)
-          scene.render(0)
-        } else start()
+        if (!still) scene.render(16)
+        loop.wake()
         box.style.opacity = '1'
       } catch {
         // No WebGL: the photo behind the canvas stays.
         setFailed(true)
       }
     }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        near = e.isIntersecting
-        if (!near) return
-        void load()
-        if (!still) start()
-      },
-      { rootMargin: '60% 0px' },
-    )
+    const cancelWait = prepare(el, () => void load())
     const ro = new ResizeObserver(() => {
       size()
-      now = now < 0 ? now : now + 0.0002 // redraw once on touch devices
+      if (!still) scene?.render(16)
     })
     const onPointer = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse')
-        scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
+      if (e.pointerType !== 'mouse') return
+      scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
+      loop.wake()
     }
-    io.observe(el)
     ro.observe(box)
     window.addEventListener('pointermove', onPointer, { passive: true })
     return () => {
       gone = true
-      cancelAnimationFrame(raf)
-      io.disconnect()
+      cancelWait()
+      loop.stop()
       ro.disconnect()
       window.removeEventListener('pointermove', onPointer)
       scene?.dispose()

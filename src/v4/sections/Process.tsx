@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { process } from '@/content/services'
 import { follow } from '@/lib/motion'
 import { Heading } from '../ui/Heading'
+import { createLoop } from '../motion/loop'
 import { useStill } from '../motion/use-still'
 
 /**
@@ -96,8 +97,6 @@ export function Process() {
     const wide = window.matchMedia(PINNED)
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
     let now = still ? 1 : 0
-    let raf = 0
-    let near = false
 
     const picture = (p: (typeof panels)[number], t: number) => {
       p.line.style.strokeDashoffset = String(1 - ramp(t, 0, 0.75))
@@ -142,15 +141,19 @@ export function Process() {
     /** Small screens. Each panel swings down from its top edge as it scrolls into view. */
     const hang = (ease: number) => {
       const vh = window.innerHeight
+      let moves = false
       for (const p of panels) {
         const top = p.li.getBoundingClientRect().top / vh
         const to = still ? 1 : clamp((0.98 - top) / 0.55)
-        p.now += (to - p.now) * ease
+        if (p.now === to && ease < 1) continue
+        p.now = Math.abs(to - p.now) < 0.0005 ? to : p.now + (to - p.now) * ease
+        moves ||= p.now !== to
         const a = (1 - smooth(ramp(p.now, 0, 0.6))) * -78
         p.face.style.transform = a ? `rotateX(${a.toFixed(2)}deg)` : ''
         p.shade.style.opacity = String(Math.abs(a) / 160)
         picture(p, ramp(p.now, 0.25, 1))
       }
+      return moves
     }
 
     const reset = () => {
@@ -170,31 +173,21 @@ export function Process() {
       mouse.x += (mouse.tx - mouse.x) * ease * 0.5
       mouse.y += (mouse.ty - mouse.y) * ease * 0.5
       unfold(now)
+      return Math.abs(to - now) > 0.0002 || Math.hypot(mouse.tx - mouse.x, mouse.ty - mouse.y) > 0.002
     }
-    let last = 0
-    const frame = (time: number) => {
-      raf = near ? requestAnimationFrame(frame) : 0
-      tick(follow(0.12, time - last))
-      last = time
-    }
+    const loop = createLoop(el, (gap) => !still && tick(follow(0.12, gap)))
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2
       mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2
+      loop.wake()
     }
-    const io = new IntersectionObserver(([e]) => {
-      near = e.isIntersecting
-      if (near && !raf && !still) raf = requestAnimationFrame(frame)
-    })
     reset()
-    io.observe(el)
     if (!still) el.addEventListener('pointermove', move)
     const resize = new ResizeObserver(reset)
     resize.observe(el)
     return () => {
-      near = false
-      cancelAnimationFrame(raf)
-      io.disconnect()
+      loop.stop()
       resize.disconnect()
       el.removeEventListener('pointermove', move)
     }

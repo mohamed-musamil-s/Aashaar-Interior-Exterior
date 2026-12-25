@@ -18,7 +18,7 @@ import { ServicesMenu } from './ServicesMenu'
  * A bar of frosted glass that floats over the page (app/v4/layout.tsx reserves its space).
  *  - The glass, its moving light and the shrink on scroll are in v4.css under "Header".
  *  - It tucks away while the page scrolls down and returns, slimmer, on the way up. `data-header` on
- *    <html> (top, compact or hidden) drives both the shrink and --nav-offset, which keeps the sticky
+ *    <html> (top, compact or hidden) drives both the shrink and --nav-offset (`.under-header`), which keeps the sticky
  *    services bar (ui/ServicesNav) directly under it.
  *  - "Services" opens a card with every service (ServicesMenu).
  *  - Below 1024 px the links move into a full-screen navy menu, with the services in an accordion.

@@ -18,7 +18,7 @@ export function ServicesNav({ current, tone }: { current?: string; tone: string 
   return (
     <nav
       aria-label="Services"
-      className={`sticky top-(--nav-offset) z-30 border-y border-line transition-[top] duration-300 ease-soft motion-reduce:transition-none ${tone}`}
+      className={`under-header sticky top-(--nav-offset) z-30 border-y border-line transition-[top] duration-300 ease-soft motion-reduce:transition-none ${tone}`}
     >
       <div className="wrap">
         <ul ref={list} className="no-scrollbar relative -mx-3 flex gap-1 overflow-x-auto px-px py-3 lg:gap-2">

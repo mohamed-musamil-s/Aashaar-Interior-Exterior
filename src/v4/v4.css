@@ -36,8 +36,6 @@
   --header-h: 4rem;
   --offer-h: 2.5rem; /* the strip with the current offer, at the top of every page */
   --header-shrink: 0.5rem; /* how much slimmer the bar is once the page has scrolled */
-  /* Space the header takes at the top of the screen right now: 0 while it is tucked away. */
-  --nav-offset: var(--header-h);
 }
 @media (width >= 64rem) {
   :root {
@@ -45,11 +43,18 @@
     --header-shrink: 1rem;
   }
 }
-:root[data-header='compact'] {
-  --nav-offset: calc(var(--header-h) - var(--header-shrink));
-}
-:root[data-header='hidden'] {
-  --nav-offset: 0rem;
+/*
+ * For whatever sticks under the header: the space it takes at the top of the screen right now, 0 while it is tucked away.
+ * Not set on :root, because the browser would then work out the styles of the whole page again each time the bar moves.
+ */
+.under-header {
+  --nav-offset: var(--header-h);
+  :root[data-header='compact'] & {
+    --nav-offset: calc(var(--header-h) - var(--header-shrink));
+  }
+  :root[data-header='hidden'] & {
+    --nav-offset: 0rem;
+  }
 }
 
 @layer base {
@@ -1858,5 +1863,54 @@ html:not(.opening) .intro-logo:not([data-painted]) {
   .crate-back::after,
   .crate-floor::after {
     transition: none;
+  }
+}
+
+/* Sections far off the screen are not drawn (motion/RestOffscreen.tsx) */
+main section,
+footer {
+  contain-intrinsic-block-size: auto 50rem; /* `auto` is the height it had when it was last drawn */
+  [data-rest] & {
+    content-visibility: auto;
+    overflow-clip-margin: 5rem; /* room for shadows */
+  }
+}
+@media print {
+  main section,
+  footer {
+    content-visibility: visible !important;
+  }
+}
+
+/* Movement tied to the scroll (motion/Parallax.tsx, motion/ServiceBand.tsx), done by the browser without scripts */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drift {
+      view-timeline-name: --drift;
+    }
+    .drift-x,
+    .drift-y {
+      animation-name: drift-y;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --drift;
+    }
+    .drift-x {
+      animation-name: drift-x;
+    }
+  }
+}
+@keyframes drift-y {
+  from {
+    transform: translateY(var(--from));
+  }
+  to {
+    transform: translateY(var(--to));
+  }
+}
+@keyframes drift-x {
+  to {
+    transform: translateX(-38%);
   }
 }

@@ -85,7 +85,7 @@ export function WallSteps() {
           Seven steps to one good wall
         </Heading>
         <div className="mt-10 grid gap-6 lg:mt-12 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-12">
-          <div className="relative aspect-[1.3] overflow-hidden rounded-panel max-lg:sticky max-lg:top-(--nav-offset) max-lg:z-10 sm:aspect-[900/620] lg:aspect-auto lg:min-h-[34rem]">
+          <div className="under-header relative aspect-[1.3] overflow-hidden rounded-panel max-lg:sticky max-lg:top-(--nav-offset) max-lg:z-10 sm:aspect-[900/620] lg:aspect-auto lg:min-h-[34rem]">
             <div ref={stage} className="wall-stage absolute inset-0">
               <Photo name="wall-done" alt="" sizes="(max-width: 1024px) 100vw, 60vw" />
             </div>
