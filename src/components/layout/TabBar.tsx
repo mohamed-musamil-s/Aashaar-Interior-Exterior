@@ -1,5 +1,6 @@
 'use client'
 
+import { isOpen } from '@/lib/routes'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
@@ -39,7 +40,7 @@ export function TabBar() {
   }, [])
 
   const tab = ({ label, href, icon }: (typeof tabs)[number]) => (
-    <Link key={href} href={href} aria-current={href === path ? 'page' : undefined}>
+    <Link key={href} href={href} aria-current={isOpen(href, path) ? 'page' : undefined}>
       <Icon name={icon} />
       {label}
     </Link>

@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 // Words are taken from aashaar.in; spelling and grammar tidied, facts unchanged.
 import type { IconName } from '@/components/ui/Icons'
 import type { ImageName } from '@/lib/images'
@@ -161,21 +162,21 @@ export const standards: { t: string; d: string; link: string; href: string; icon
     t: 'Careful preparation',
     d: 'Furniture and fittings are covered and masked first. Then cracks are treated, filled and sanded before any paint goes on.',
     link: 'See the seven steps',
-    href: '/about#how-we-work',
+    href: page('/about#how-we-work'),
     icon: 'tape',
   },
   {
     t: 'Trained, insured team',
     d: 'Trained painters and carpenters, led by a site in charge with regular supervision. The team members are covered with insurance.',
     link: 'See our works',
-    href: '/works',
+    href: page('/works'),
     icon: 'crew',
   },
   {
     t: 'Eco-friendly paints',
     d: 'All the painting products we offer are eco-friendly and green assured, from leading brands such as Asian Paints and Dr. Fixit.',
     link: 'Compare paints',
-    href: '/services#types-of-paints',
+    href: page('/services#types-of-paints'),
     icon: 'leaf',
   },
 ]

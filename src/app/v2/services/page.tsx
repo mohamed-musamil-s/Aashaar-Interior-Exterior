@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import type { Metadata } from 'next'
 import { PaintTypes } from '@/components/services/PaintTypes'
 import { Process } from '@/components/services/Process'
@@ -27,7 +28,7 @@ export default function ServicesPage() {
         centred
       >
         <div data-in>
-          <ButtonLink href="/contact#quote">Get a Quote</ButtonLink>
+          <ButtonLink href={page('/contact#quote')}>Get a Quote</ButtonLink>
         </div>
       </PageHero>
       {/* The sticky links leave the screen where this block ends */}

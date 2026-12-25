@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import type { IconName } from '@/components/ui/Icons'
 
 // Words are taken from aashaar.in; spelling and grammar tidied, facts unchanged.
@@ -18,11 +19,11 @@ export const site = {
 }
 
 export const nav: { label: string; href: string; icon: IconName }[] = [
-  { label: 'Home', href: '/', icon: 'home' },
-  { label: 'About', href: '/about', icon: 'shop' },
-  { label: 'Works', href: '/works', icon: 'works' },
-  { label: 'Services', href: '/services', icon: 'roller' },
-  { label: 'Contact', href: '/contact', icon: 'mail' },
+  { label: 'Home', href: page('/'), icon: 'home' },
+  { label: 'About', href: page('/about'), icon: 'shop' },
+  { label: 'Works', href: page('/works'), icon: 'works' },
+  { label: 'Services', href: page('/services'), icon: 'roller' },
+  { label: 'Contact', href: page('/contact'), icon: 'mail' },
 ]
 export const serviceSections = [
   { label: 'Types of Paints', id: 'types-of-paints', img: 'green-room', icon: 'tin' },

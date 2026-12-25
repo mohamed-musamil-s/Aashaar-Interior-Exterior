@@ -1,5 +1,6 @@
 'use client'
 
+import { isOpen, page } from '@/lib/routes'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
@@ -11,7 +12,7 @@ import { MobileMenu } from './MobileMenu'
 
 export function Header() {
   const path = usePathname()
-  const current = (href: string) => (href === path ? 'page' : undefined)
+  const current = (href: string) => (isOpen(href, path) ? 'page' : undefined)
 
   useEffect(() => {
     const onScroll = () => document.documentElement.classList.toggle('scrolled', scrollY > 40)
@@ -34,7 +35,7 @@ export function Header() {
                 <div className="sub">
                   <div>
                     {serviceSections.map((s) => (
-                      <Link key={s.id} href={`/services#${s.id}`}>
+                      <Link key={s.id} href={page(`/services#${s.id}`)}>
                         <Icon name={s.icon} />
                         {s.label}
                       </Link>
@@ -49,7 +50,7 @@ export function Header() {
             ),
           )}
         </nav>
-        <ButtonLink href="/contact#quote">Get a Quote</ButtonLink>
+        <ButtonLink href={page('/contact#quote')}>Get a Quote</ButtonLink>
         <MobileMenu path={path} />
       </div>
     </header>

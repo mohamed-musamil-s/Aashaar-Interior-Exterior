@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import Link from 'next/link'
 import { Icon } from '@/components/ui/Icons'
 import { Photo } from '@/components/ui/Photo'
@@ -37,7 +38,7 @@ export function Products() {
               <p>{product.s}</p>
               <footer>
                 <span>{product.tag}</span>
-                <Link href="/contact#quote" aria-label={`Ask about ${product.t}`} data-magnetic>
+                <Link href={page('/contact#quote')} aria-label={`Ask about ${product.t}`} data-magnetic>
                   <Icon name="arrow" />
                 </Link>
               </footer>

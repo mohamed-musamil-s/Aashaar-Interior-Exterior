@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 // Words are taken from aashaar.in; spelling and grammar tidied, facts unchanged.
 import type { ImageName } from '@/lib/images'
 
@@ -5,25 +6,25 @@ export const heroSlides = [
   {
     img: 'hero-interior',
     label: 'Interior & Exterior',
-    href: '/services#interior-exterior',
+    href: page('/services#interior-exterior'),
     alt: 'Bright living room with white painted walls, plants and wooden furniture',
   },
   {
     img: 'hero-wood',
     label: 'Wooden Surface',
-    href: '/services#wooden-surface',
+    href: page('/services#wooden-surface'),
     alt: 'Front door polished to a deep teak finish by Aashaar',
   },
   {
     img: 'hero-water',
     label: 'Waterproofing',
-    href: '/services#waterproofing',
+    href: page('/services#waterproofing'),
     alt: 'Worker rolling a waterproof coating over a flat roof',
   },
   {
     img: 'hero-wallpaper',
     label: 'Wallpaper',
-    href: '/services#wallpaper',
+    href: page('/services#wallpaper'),
     alt: 'Hands smoothing striped wallpaper onto a wall',
   },
 ] satisfies { img: ImageName; [key: string]: unknown }[]
@@ -33,42 +34,42 @@ export const services = [
     t: 'Painting Service',
     d: 'Water-based and oil-based paints for walls, ceilings, trim, wood and metal, inside and out.',
     img: 'green-room',
-    href: '/services#types-of-paints',
+    href: page('/services#types-of-paints'),
     alt: 'Hall painted green and cream by Aashaar',
   },
   {
     t: 'Wood Polishing',
     d: 'Stain, varnish, lacquer, PU and wax finishes that bring out the natural grain.',
     img: 'wood',
-    href: '/services#wooden-surface',
+    href: page('/services#wooden-surface'),
     alt: 'Wood being stained, brushed and polished by hand',
   },
   {
     t: 'Water Proofing',
     d: 'Membranes and coatings for roofs, basements, balconies and walls.',
     img: 'water',
-    href: '/services#waterproofing',
+    href: page('/services#waterproofing'),
     alt: 'Roller spreading a white waterproof coating',
   },
   {
     t: 'Interior Works',
     d: 'Interior design and development, with help choosing colours that suit each room.',
     img: 'interior',
-    href: '/services#interior-exterior',
+    href: page('/services#interior-exterior'),
     alt: 'Finished living room with plants and wooden furniture',
   },
   {
     t: 'Wallpaper',
     d: 'Paper, vinyl, grasscloth and fabric wallpaper, installed by hand.',
     img: 'wallpaper',
-    href: '/services#wallpaper',
+    href: page('/services#wallpaper'),
     alt: 'Wallpaper sample panels in green, terracotta and grey',
   },
   {
     t: 'Carpenter Work',
     d: 'Trained carpenters for wardrobes, doors and quality interior finishes.',
     img: 'wardrobe',
-    href: '/services#interior-exterior',
+    href: page('/services#interior-exterior'),
     alt: 'Fitted wardrobe with glossy green doors',
   },
 ] satisfies { img: ImageName; [key: string]: unknown }[]

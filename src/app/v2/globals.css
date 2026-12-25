@@ -1,13 +1,18 @@
 @import 'tailwindcss';
-@import '../styles/base.css' layer(base);
-@import '../styles/ui.css' layer(components);
-@import '../styles/layout.css' layer(components);
-@import '../styles/home.css' layer(components);
-@import '../styles/scenes.css' layer(components);
-@import '../styles/inner.css' layer(components);
-@import '../styles/about.css' layer(components);
-@import '../styles/motion.css' layer(components);
-@import '../styles/responsive.css' layer(components);
+@import '../../styles/base.css' layer(base);
+@import '../../styles/ui.css' layer(components);
+@import '../../styles/layout.css' layer(components);
+@import '../../styles/home.css' layer(components);
+@import '../../styles/scenes.css' layer(components);
+@import '../../styles/inner.css' layer(components);
+@import '../../styles/about.css' layer(components);
+@import '../../styles/motion.css' layer(components);
+@import '../../styles/responsive.css' layer(components);
+
+/* The current design has its own styles in src/v3 */
+@source not '../../v3';
+@source not '../v3';
+@source not '../global-not-found.tsx';
 
 /* Design tokens, taken from the logo. They also power utilities such as bg-ink, text-amber and p-side. */
 @theme static {

@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 // The story, promises and list of work come from the company's own brochure and flyer (in the Works gallery) and its FAQs.
 // Spelling and grammar tidied, facts unchanged.
 import type { IconName } from '@/components/ui/Icons'
@@ -50,14 +51,14 @@ export const promises: [title: string, text: string][] = [
 
 /** Everything on the brochure's list. `art` is drawn, for work there is no photo of yet. */
 export const range: { t: string; href: string; img?: ImageName; art?: 'concrete' | 'court'; focus?: string }[] = [
-  { t: 'Residential and commercial painting', href: '/services#interior-exterior', img: 'green-room' },
-  { t: 'Interior design and works', href: '/services#interior-exterior', img: 'salon' },
-  { t: 'Wood polish and PU finishes', href: '/services#wooden-surface', img: 'door-after' },
-  { t: 'Terrace waterproofing', href: '/services#waterproofing', img: 'water-crew' },
-  { t: 'Wallpaper and wall coverings', href: '/services#wallpaper', img: 'wallpaper-hands' },
-  { t: 'Micro topping and concrete texture', href: '/contact#quote', art: 'concrete' },
-  { t: 'Sports flooring', href: '/contact#quote', art: 'court' },
-  { t: 'Adhesive tapes and masking films', href: '/#products', img: 'product-pair' },
+  { t: 'Residential and commercial painting', href: page('/services#interior-exterior'), img: 'green-room' },
+  { t: 'Interior design and works', href: page('/services#interior-exterior'), img: 'salon' },
+  { t: 'Wood polish and PU finishes', href: page('/services#wooden-surface'), img: 'door-after' },
+  { t: 'Terrace waterproofing', href: page('/services#waterproofing'), img: 'water-crew' },
+  { t: 'Wallpaper and wall coverings', href: page('/services#wallpaper'), img: 'wallpaper-hands' },
+  { t: 'Micro topping and concrete texture', href: page('/contact#quote'), art: 'concrete' },
+  { t: 'Sports flooring', href: page('/contact#quote'), art: 'court' },
+  { t: 'Adhesive tapes and masking films', href: page('/#products'), img: 'product-pair' },
 ]
 
 /** The part of each review that is marked, word for word, in the order of `testimonials` in home.ts. */

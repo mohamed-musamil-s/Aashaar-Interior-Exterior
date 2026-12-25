@@ -1,5 +1,5 @@
+import { page } from '@/lib/routes'
 import type { Metadata, Viewport } from 'next'
-import localFont from 'next/font/local'
 import { Intro } from '@/components/brand/Intro'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
@@ -7,27 +7,12 @@ import { QuickContact } from '@/components/layout/QuickContact'
 import { Cursor } from '@/components/motion/Cursor'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { site } from '@/content/site'
+import { business, sharedMetadata } from '@/lib/site-metadata'
+import { bricolage } from '@/lib/font'
 import './globals.css'
 
-/** Bricolage Grotesque: one file for every weight, and its letters get tighter by themselves at large sizes. */
-const bricolage = localFont({
-  variable: '--font-bricolage',
-  src: '../assets/fonts/bricolage-grotesque-latin.woff2',
-  weight: '200 800',
-})
-
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: { default: 'Aashaar | Interior and exterior painting in Coimbatore', template: '%s | Aashaar' },
-  description:
-    'Painting, wood polishing, waterproofing, wallpaper and interior works in Coimbatore, with a 1-year service warranty.',
-  openGraph: {
-    type: 'website',
-    siteName: 'Aashaar',
-    locale: 'en_IN',
-    images: [{ url: '/brand/aashaar_new.png', width: 510, height: 455, alt: 'Aashaar logo' }],
-  },
-}
+/** Search engines are sent to the current design. */
+export const metadata: Metadata = { ...sharedMetadata, robots: { index: false } }
 
 export const viewport: Viewport = { themeColor: '#11284b' }
 
@@ -37,26 +22,7 @@ export const viewport: Viewport = { themeColor: '#11284b' }
  */
 const beforePaint = `(function(r){r.classList.add('js');try{if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('intro-on')}catch(e){}setTimeout(function(){if(!('ready' in r.dataset))r.classList.remove('js','intro-on')},6000)})(document.documentElement)`
 
-const business = {
-  '@context': 'https://schema.org',
-  '@type': 'HousePainter',
-  name: site.name,
-  url: site.url,
-  logo: `${site.url}/brand/aashaar_new.png`,
-  image: `${site.url}/brand/aashaar_new.png`,
-  telephone: site.tel,
-  email: site.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: `${site.address[0]}, Sukrawarpet`,
-    addressLocality: 'Coimbatore',
-    postalCode: '641001',
-    addressCountry: 'IN',
-  },
-  sameAs: [site.instagram],
-}
-
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: LayoutProps<'/v2'>) {
   return (
     <html lang="en" className={bricolage.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -69,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </a>
         <Intro />
         <aside aria-label="Current offer">
-          <SmartLink className="offer" href="/contact#quote">
+          <SmartLink className="offer" href={page('/contact#quote')}>
             <span>{site.offer.label}</span>
             <b>{site.offer.value}</b>
             <span className="w">{site.offer.text}</span>

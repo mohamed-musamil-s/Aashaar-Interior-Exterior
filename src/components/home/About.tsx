@@ -1,5 +1,6 @@
 'use client'
 
+import { page } from '@/lib/routes'
 import { animate, inView, scroll } from 'motion'
 import { useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
@@ -199,7 +200,7 @@ export function About({ years: total }: { years: number }) {
                   {text.map((sentence) => (
                     <p key={sentence}>{sentence}</p>
                   ))}
-                  {i === aboutStory.length - 1 && <ButtonLink href="/works">See Our Works</ButtonLink>}
+                  {i === aboutStory.length - 1 && <ButtonLink href={page('/works')}>See Our Works</ButtonLink>}
                 </div>
               </li>
             ))}

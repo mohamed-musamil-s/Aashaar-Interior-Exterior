@@ -1,0 +1,897 @@
+/*
+ * The current design: white pages, one large curved photo corner, thin amber rules, paper cards and navy bands.
+ * It is separate from the previous one in src/app/v2 and src/styles. Only the folders below are scanned, and the two
+ * have their own root layouts, so their styles never meet.
+ */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../app/v3';
+@source '../app/global-not-found.tsx';
+
+/* Taken from the logo. Amber is for rules, buttons and text on navy, never for text on white. */
+@theme static {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-paper: #f5f4ef;
+  --color-ink: #11284b;
+  --color-ink-700: color-mix(in srgb, #11284b 90%, white);
+  --color-ink-500: color-mix(in srgb, #11284b 74%, white); /* lines on navy */
+  --color-blue: #2a62ab;
+  --color-amber: #f5a930;
+  --color-mist: color-mix(in srgb, #2a62ab 28%, white); /* text on navy */
+  --color-body: color-mix(in srgb, #11284b 80%, white);
+  --color-line: color-mix(in srgb, #11284b 17%, white);
+  --color-control: color-mix(in srgb, #11284b 58%, white); /* form borders: 3:1 on white */
+  --color-soft: color-mix(in srgb, #2a62ab 13%, white);
+
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --radius-btn: 6px;
+  --radius-panel: 8px;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --header-h: 4rem;
+  --offer-h: 2.5rem; /* the strip with the current offer, at the top of every page */
+  --header-shrink: 0.5rem; /* how much slimmer the bar is once the page has scrolled */
+  /* Space the header takes at the top of the screen right now: 0 while it is tucked away. */
+  --nav-offset: var(--header-h);
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 5rem;
+    --header-shrink: 1rem;
+  }
+}
+:root[data-header='compact'] {
+  --nav-offset: calc(var(--header-h) - var(--header-shrink));
+}
+:root[data-header='hidden'] {
+  --nav-offset: 0rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-white font-sans text-body antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+}
+
+/* A phone held sideways: wide enough for two columns, but very little height. */
+@custom-variant short (@media (height < 30rem) and (width >= 36rem));
+
+/* Room for the process sheet to unfold sideways (sections/Process.tsx) */
+@custom-variant sheet (@media (width >= 64rem) and (height >= 40rem));
+@custom-variant max-sheet (@media not ((width >= 64rem) and (height >= 40rem)));
+
+@utility wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 4rem;
+  }
+}
+
+/* Type scale from the reference: desktop / tablet / phone */
+@utility text-h1 {
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  @media (width >= 40rem) {
+    font-size: 2.75rem;
+    line-height: 3.25rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+    line-height: 4rem;
+  }
+}
+@utility text-h2 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  @media (width >= 40rem) {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+    line-height: 3rem;
+  }
+}
+@utility text-lead {
+  font-size: 1rem;
+  line-height: 1.625rem;
+  @media (width >= 40rem) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+@utility eyebrow {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  @media (width >= 64rem) {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+@utility numeral {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  color: var(--color-blue);
+}
+
+/* A word being painted from left to right: anime.js moves --paint from -20% to 100%. */
+@property --paint {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -20%;
+}
+/* The headline takes the colour a visitor paints the hero's walls with. */
+@property --headline {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a62ab;
+}
+@utility paint-stroke {
+  transition: --headline 0.9s var(--ease-soft);
+  color: transparent;
+  background: linear-gradient(100deg, var(--headline) var(--paint), var(--color-ink) calc(var(--paint) + 12%));
+  background-clip: text;
+  @media (forced-colors: active) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Range slider on navy: a thin amber line with a square amber handle */
+.thin-range {
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-amber);
+  }
+  &::-moz-range-track {
+    height: 2px;
+    background: var(--color-amber);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 24px;
+    margin-top: -11px;
+    border-radius: 4px;
+    background: var(--color-amber);
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 24px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-amber);
+  }
+}
+
+/* ------------------------------------------------------------------ Header
+ * Frosted glass: a 25% white tint over a blurred page. At that tint, dark text would be lost over
+ * the navy sections, so the blur also squeezes the page's contrast and lifts it: pure black behind
+ * the bar comes out as mid-grey and white stays white. Navy text is then at least 5.5:1 on any
+ * background. Keep the three numbers together when changing them.
+ * The bar shrinks by sliding its layers up and scaling the logo, so nothing is laid out again. */
+.site-header {
+  --glass: contrast(0.4) brightness(1.43);
+  pointer-events: none; /* the strip left free when the bar shrinks belongs to the page */
+  transition: translate 0.3s var(--ease-soft);
+  & > * {
+    pointer-events: auto;
+  }
+  & :focus-visible {
+    outline-color: var(--color-ink);
+  }
+  [data-header='hidden'] & {
+    translate: 0 -100%;
+  }
+}
+.header-glass {
+  border-bottom: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.25);
+  box-shadow: 0 10px 30px -18px rgb(17 40 75 / 0.35);
+  -webkit-backdrop-filter: blur(10px) var(--glass);
+  backdrop-filter: blur(10px) var(--glass);
+  transition: translate 0.3s ease-in-out;
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    translate: 0 calc(var(--header-shrink) * -1);
+    -webkit-backdrop-filter: blur(16px) var(--glass);
+    backdrop-filter: blur(16px) var(--glass);
+  }
+}
+.header-row {
+  pointer-events: none;
+  transition: translate 0.3s ease-in-out;
+  & > * {
+    pointer-events: auto;
+  }
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    translate: 0 calc(var(--header-shrink) / -2);
+  }
+}
+.header-logo {
+  transform-origin: left;
+  transition: scale 0.3s ease-in-out;
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    scale: 0.84;
+  }
+}
+/* A band of warm light crosses the glass when the bar arrives and when the pointer enters it. It is
+ * not a loop: text beside endless movement is hard to read (WCAG 2.2.2). */
+.header-light {
+  background: linear-gradient(100deg, transparent, rgb(245 169 48 / 0.45) 45%, rgb(255 255 255 / 0.9) 55%, transparent);
+  transform: translateX(-110%);
+  :root:not([data-header='hidden']) & {
+    animation: header-light 1.8s 0.25s ease-in-out;
+  }
+  :root:not([data-header='hidden']) .site-header:hover & {
+    animation: header-light-again 1.8s ease-in-out;
+  }
+}
+@keyframes header-light {
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes header-light-again {
+  to {
+    transform: translateX(260%);
+  }
+}
+/* Links: a line draws in from the left and leaves to the right. */
+.nav-link {
+  position: relative;
+  padding-block: 0.75rem;
+  color: var(--color-ink);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.375rem;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.25s ease-in-out;
+  }
+  &:is(:hover, :focus-visible, [aria-expanded='true'], [data-current])::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+/* The services card: the same glass with more white in it, because it holds small text. */
+.services-card {
+  transform: translate(-50%, -0.625rem);
+  pointer-events: none;
+  transition: transform 0.25s ease-in-out;
+  & > div {
+    /* Faded here, not on the wrapper: a see-through parent would switch the blur off. */
+    opacity: 0;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.72);
+    box-shadow: 0 28px 56px -24px rgb(17 40 75 / 0.45);
+    -webkit-backdrop-filter: blur(16px) var(--glass);
+    backdrop-filter: blur(16px) var(--glass);
+    transition: opacity 0.25s ease-in-out;
+  }
+  &[data-open] {
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+    & > div {
+      opacity: 1;
+    }
+  }
+}
+/* Phone menu: the services fade and slide in when their row is opened. */
+details[open] > .menu-services > li {
+  animation: menu-service 0.25s ease-in-out;
+}
+@keyframes menu-service {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .header-glass,
+  .header-row,
+  .header-logo,
+  .nav-link::after,
+  .services-card,
+  .services-card > div {
+    transition: none;
+  }
+  .header-light,
+  .menu-services > li {
+    animation: none !important;
+  }
+}
+/* Solid where glass is not possible or not wanted. */
+@media (prefers-reduced-transparency: reduce) {
+  .header-glass,
+  .services-card > div {
+    background: var(--color-white);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-glass,
+  .services-card > div {
+    background: rgb(255 255 255 / 0.96);
+  }
+}
+
+/* ------------------------------------------------------------------ Services wall
+ * Phones and tablets: slats lying on top of each other, turning on their long axis.
+ * Desktop: upright blades. --turn is 1 before the open blade, -1 after it, 0 for the open one. */
+.louvre {
+  --closed: 4.25rem;
+  --open: 30rem;
+  --gap: 0.5rem;
+  --shut: rotateX(88deg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  perspective: 1500px;
+  @media (width >= 64rem) {
+    --closed: 7.4cqw;
+    --gap: 0.625rem;
+    --open: calc(100cqw - 5 * (var(--closed) + var(--gap)));
+    --shut: rotateY(88deg);
+    flex-direction: row;
+    height: clamp(30rem, 74svh, 44rem);
+    perspective: 2200px;
+  }
+}
+.blade {
+  --swing: rotateX(calc(var(--turn) * -24deg));
+  position: relative;
+  flex: none;
+  height: var(--closed);
+  transform-style: preserve-3d;
+  transition:
+    height 0.9s var(--ease-soft),
+    width 0.9s var(--ease-soft);
+  &[data-open] {
+    height: var(--open);
+    z-index: 1;
+  }
+  @media (width >= 64rem) {
+    --swing: rotateY(calc(var(--turn) * 40deg));
+    width: var(--closed);
+    height: auto;
+    &[data-open] {
+      width: var(--open);
+      height: auto;
+    }
+  }
+}
+.blade-card {
+  position: absolute;
+  inset: 0;
+  transform: var(--swing);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-soft);
+  /* Before the wall is seen, every blade stands edge-on: a closed blind. */
+  .louvre:not([data-seen]) & {
+    transform: var(--shut);
+  }
+  /* The amber edge that shows while a blade is turned */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: var(--color-amber);
+    inset: 0 0 auto;
+    height: 10px;
+    transform-origin: top;
+    transform: rotateX(-90deg);
+  }
+  &::after {
+    inset: auto 0 0;
+    transform-origin: bottom;
+    transform: rotateX(90deg);
+  }
+  @media (width >= 64rem) {
+    &::before {
+      inset: 0 auto 0 0;
+      width: 12px;
+      height: auto;
+      transform-origin: left;
+      transform: rotateY(90deg);
+    }
+    &::after {
+      inset: 0 0 0 auto;
+      width: 12px;
+      height: auto;
+      transform-origin: right;
+      transform: rotateY(-90deg);
+    }
+  }
+}
+.blade-photo {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--open);
+  translate: 0 -50%;
+  @media (width >= 64rem) {
+    inset: 0 auto 0 50%;
+    width: var(--open);
+    height: auto;
+    translate: -50% 0;
+  }
+}
+.blade-button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  text-align: left;
+  [data-open] > * & {
+    align-items: flex-start;
+    padding-top: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    flex-direction: column;
+    padding: 1.5rem 0;
+    [data-open] > * & {
+      padding: 1.5rem;
+    }
+  }
+}
+.blade-label {
+  font-weight: 600;
+  line-height: 1.375rem;
+  @media (width >= 64rem) {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    margin-top: auto;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+}
+.blade-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.25rem;
+  @media (width >= 64rem) {
+    right: auto;
+    width: var(--open);
+    padding: 2.25rem;
+  }
+}
+.blade-art {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 9.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 24px 40px -18px rgb(17 40 75 / 0.65);
+  transform: translateZ(40px) scale(0.5) rotateY(70deg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.35s var(--ease-soft),
+    opacity 0.2s;
+  [data-open] & {
+    transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -10px), 60px)
+      rotateY(calc(var(--mx, 0) * 12deg - 6deg)) rotateX(calc(var(--my, 0) * -8deg));
+    opacity: 1;
+    transition:
+      transform 0.7s var(--ease-soft),
+      opacity 0.3s 0.25s;
+  }
+  @media (width >= 40rem) {
+    width: 13rem;
+  }
+  @media (width >= 64rem) {
+    top: 2rem;
+    right: 2.25rem;
+    width: clamp(10rem, 30svh, 18rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blade,
+  .blade-card,
+  .blade-art,
+  .blade-text {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ Process sheet */
+:root {
+  --panel: clamp(13rem, 22vw, 22rem);
+}
+/* Drawing paper with a faint grid, and its blue-black back */
+.paper {
+  background:
+    linear-gradient(rgb(17 40 75 / 0.045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(90deg, rgb(17 40 75 / 0.045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    var(--color-white);
+}
+.paper-back {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    var(--color-ink);
+}
+
+/* ------------------------------------------------------------------ Request drawer
+ * Hinged on the right edge of the screen: it swings open like a door, and its fields follow. */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100vw, 34rem);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform-origin: right;
+  transform: perspective(1400px) rotateY(82deg);
+  opacity: 0;
+  transition:
+    transform 0.55s var(--ease-soft),
+    opacity 0.35s,
+    overlay 0.55s allow-discrete,
+    display 0.55s allow-discrete;
+  &::backdrop {
+    background: rgb(17 40 75 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 0.55s,
+      backdrop-filter 0.55s,
+      overlay 0.55s allow-discrete,
+      display 0.55s allow-discrete;
+  }
+  &[open] {
+    transform: perspective(1400px);
+    opacity: 1;
+    transition-duration: 0.8s, 0.25s, 0.8s, 0.8s;
+    &::backdrop {
+      background: rgb(17 40 75 / 0.72);
+      backdrop-filter: blur(6px);
+    }
+  }
+}
+@starting-style {
+  .drawer[open] {
+    transform: perspective(1400px) rotateY(82deg);
+    opacity: 0;
+    &::backdrop {
+      background: rgb(17 40 75 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+}
+@keyframes drawer-item {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}
+.drawer[open] .drawer-items > * {
+  animation: drawer-item 0.7s var(--ease-soft) backwards;
+  animation-delay: calc(0.18s + sibling-index() * 0.06s);
+}
+@supports not (animation-delay: calc(sibling-index() * 1s)) {
+  .drawer[open] .drawer-items > * {
+    animation-delay: 0.22s;
+  }
+}
+/* The page behind an open drawer stays where it is. */
+html:has(.drawer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer::backdrop {
+    transition: none;
+  }
+  .drawer[open] .drawer-items > * {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Shared with the previous design
+ * Classes used by components in src/components that both designs show. */
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .paint {
+  fill: var(--paint-on, var(--color-amber));
+  stroke: none;
+}
+.icon .touch {
+  stroke: var(--paint-on, var(--color-amber));
+}
+.icon .solid {
+  fill: currentColor;
+  stroke: none;
+}
+.sr {
+  @apply sr-only;
+}
+
+/* The logo is plain shapes at rest. Masks go on only while play-logo.ts is running. */
+.logo {
+  overflow: visible;
+  stroke: none;
+}
+.logo mask path {
+  stroke: #fff;
+  stroke-width: 92;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 1 1;
+}
+.logo mask path[data-draw='arrow'] {
+  stroke-width: 74;
+}
+.logo[data-play='paint'] [data-part],
+.logo[data-play='wave'] [data-part='arrow'] {
+  mask: var(--mask);
+}
+.logo[data-play='paint'] [data-part='word'] {
+  clip-path: var(--clip);
+}
+.logo-light [data-letter] path[fill='#000'] {
+  fill: #fff;
+}
+
+/* Before and after (components/ui/Compare.tsx) */
+.compare {
+  --x: 50%;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  touch-action: pan-y;
+  & img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .clip {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--x)) 0 0);
+  }
+  & .lab {
+    position: absolute;
+    bottom: 1rem;
+    border-radius: var(--radius-btn);
+    background: var(--color-ink);
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    pointer-events: none;
+    &.l {
+      left: 1rem;
+    }
+    &.r {
+      right: 1rem;
+    }
+  }
+  & .line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--x);
+    width: 2px;
+    translate: -1px 0;
+    background: var(--color-amber);
+    pointer-events: none;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1.125rem;
+      height: 2.5rem;
+      translate: -50% -50%;
+      border-radius: 4px;
+      background: var(--color-amber);
+    }
+  }
+  & input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* Newsletter (components/layout/NewsletterForm.tsx) */
+.news {
+  display: flex;
+  max-width: 26rem;
+  border-bottom: 1px solid var(--color-control);
+  & input {
+    min-width: 0;
+    flex: 1;
+    padding-block: 0.75rem;
+    background: none;
+    outline: none;
+    color: var(--color-ink);
+    &::placeholder {
+      color: var(--color-body);
+    }
+  }
+  & button {
+    padding-left: 1rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    cursor: pointer;
+    &:hover {
+      color: var(--color-blue);
+    }
+  }
+  &:focus-within {
+    border-color: var(--color-blue);
+    box-shadow: 0 1px 0 var(--color-blue);
+  }
+}
+.news + .note {
+  min-height: 1.5rem;
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.under {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The gallery's large view (components/works/Lightbox.tsx) */
+.box {
+  width: fit-content;
+  max-width: min(68.75rem, 94vw);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--color-white);
+  color: var(--color-body);
+  &::backdrop {
+    background: rgb(17 40 75 / 0.86);
+    backdrop-filter: blur(6px);
+  }
+}
+.box-media {
+  display: grid;
+  place-items: center;
+  background: var(--color-paper);
+  & :is(img, video) {
+    width: auto;
+    max-width: min(68.75rem, 94vw);
+    max-height: calc(92dvh - 6rem);
+  }
+}
+.box-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.75rem 0.875rem 0.75rem 1.25rem;
+  @media (width >= 40rem) {
+    min-width: 30rem;
+  }
+  & p {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  & b {
+    display: block;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  & .arrows {
+    display: flex;
+    gap: 0.25rem;
+  }
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+    &:hover {
+      background: var(--color-ink);
+      color: #fff;
+    }
+    & svg {
+      width: 1.375rem;
+    }
+  }
+}
+
+/* The 3D wall (sections/WallSteps.tsx): the drawing appears over a picture of the finished wall. */
+.wall-stage :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall-stage canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.wall-stage[data-ready] canvas {
+  opacity: 1;
+}

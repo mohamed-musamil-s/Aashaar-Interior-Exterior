@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import { ButtonLink } from '@/components/ui/Button'
 import { Definitions } from '@/components/ui/Definitions'
 import { Photo } from '@/components/ui/Photo'
@@ -42,7 +43,7 @@ export function PaintTypes() {
               Both have their own advantages. The choice depends on the needs of your project, the surface you’re painting and
               your personal preferences. Our experts can guide you to the ideal paint for your project.
             </p>
-            <ButtonLink href="/contact#quote">Ask an Expert</ButtonLink>
+            <ButtonLink href={page('/contact#quote')}>Ask an Expert</ButtonLink>
           </div>
         </div>
       </div>

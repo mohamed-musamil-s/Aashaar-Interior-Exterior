@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import { ButtonLink } from '@/components/ui/Button'
 import { Photo } from '@/components/ui/Photo'
 import { RiseHeading } from '@/components/ui/RiseHeading'
@@ -28,7 +29,7 @@ export function Process() {
           ))}
         </ol>
         <div className="mid" data-rise>
-          <ButtonLink href="/contact#quote" look="amber">
+          <ButtonLink href={page('/contact#quote')} look="amber">
             Start with a Quote
           </ButtonLink>
         </div>

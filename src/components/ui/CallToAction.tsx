@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import strokeBand from '@/assets/img/stroke-band.webp'
@@ -17,7 +18,7 @@ export function CallToAction({ heading, text, button, photo }: Props) {
             {heading}
             <p data-rise>{text}</p>
             <div data-rise>
-              <ButtonLink href="/contact#quote" look="amber">
+              <ButtonLink href={page('/contact#quote')} look="amber">
                 {button}
               </ButtonLink>
             </div>

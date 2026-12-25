@@ -11,21 +11,46 @@ npm run lint
 npm run typecheck
 ```
 
-Needs Node 20.9 or newer.
+Needs Node 20.9 or newer (22.18 for `npm run build:pages`).
+
+The site has two designs that share the same wording, photos and form rules:
+
+- **`/v3`** is the current one: Home, `/v3/about`, `/v3/works`, `/v3/services`, a page for each of the six services, and `/v3/contact`. Addresses without a version, and those of the previous website, forward here. Write links as `to('/contact#quote')`.
+- **`/v2`** is the previous one, kept for comparison and hidden from search engines. Write links as `page('/contact#quote')`.
+
+Each has its own root layout and stylesheet, so a change to one never affects the other.
+
+## The current design (/v3)
+
+| To change                                  | Open                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Pages                                      | `src/app/v3` (the six service pages share `src/v3/pages/ServicePage.tsx`)         |
+| What each service page shows               | `src/v3/service-pages.ts`                                                         |
+| Sections, forms, header and footer         | `src/v3/sections`, `src/v3/form`, `src/v3/layout`                                 |
+| Colours, type sizes, spacing, animations   | `src/v3/v3.css`                                                                   |
+| The hero room and its five services        | `src/v3/motion/hero` (cut-outs and wallpapers are made by `scripts/cut-room.mjs`) |
+| The 3D house that is finished by scrolling | `src/v3/motion/house/scene.ts`                                                    |
+| The door beside the contact form           | `src/v3/motion/door/scene.ts`                                                     |
+| The parent address                         | `PARENT` in `src/lib/routes.ts`, and rename the folder `src/app/v3` to match      |
+| The "page not found" page                  | `src/v3/pages/NotFound.tsx`                                                       |
+
+Use `useStill()` from `src/v3/motion/use-still.ts`, not Motion's `useReducedMotion`, to check for reduced motion.
 
 ## Where things are
+
+Wording, contact details and photos serve both designs. The rest of this table is about `/v2`.
 
 | To change                                             | Open                                                                                                                                 |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Phone, email, address, offer, social links, menu, map | `src/content/site.ts`                                                                                                                |
 | Home, About, Works, Services and Contact wording      | `src/content/home.ts`, `about.ts`, `works.ts`, `services.ts`, `contact.ts` (headings and short intros sit in the section components) |
-| Colours, type sizes, spacing                          | `@theme` in `src/app/globals.css`                                                                                                    |
+| Colours, type sizes, spacing                          | `@theme` in `src/app/v2/globals.css`                                                                                                 |
 | Detailed styling                                      | `src/styles/*.css` (built on the theme values above)                                                                                 |
 | Photos                                                | add a `.webp` to `src/assets/img`, then list it in `src/lib/images.ts`                                                               |
-| Pages                                                 | `src/app`                                                                                                                            |
+| Pages                                                 | `src/app/v2`                                                                                                                         |
 | Sections and shared parts                             | `src/components`                                                                                                                     |
 
-## Motion
+## Motion in /v2
 
 - `src/styles/motion.css`: page entrances and the "coat of paint" page change. Pure CSS.
 - `src/components/motion/PageMotion.tsx`: scroll reveals, parallax, counters, tilt (Motion). Sections opt in with `data-` attributes.
@@ -42,8 +67,8 @@ CSS note: do not combine `translate:` with `transform:` in one rule. The build's
 
 Decided on 24 December 2026: both forms check the details, then visitors send them from their own apps. Nothing is stored on the site.
 
-- Quote form: WhatsApp or email (`src/components/contact/EnquiryForm.tsx`)
-- Feedback form on the About page: WhatsApp or email (`src/components/about/FeedbackForm.tsx`)
+- Quote form: WhatsApp or email (`src/v3/form/LetterForm.tsx` and `QuoteForm.tsx`; `/v2`: `src/components/contact/EnquiryForm.tsx`)
+- Feedback form on the About page: WhatsApp or email (`src/v3/form/FeedbackForm.tsx`; `/v2`: `src/components/about/FeedbackForm.tsx`)
 - Newsletter: email (`src/components/layout/NewsletterForm.tsx`)
 
 ## Still to decide
@@ -70,7 +95,7 @@ GitHub Pages only serves files, so `npm run build:pages` writes the site to `out
 
 ## Screen sizes, refresh rates and the logo
 
-- Sizes are in `rem`. One rule at the top of `src/styles/base.css` sets how large a `rem` is from the width and height of the window, so the whole design fits screens from 11 to 34 inches. Write new sizes in `rem`, and keep `px` for hairlines.
+- Sizes are in `rem`. One rule at the top of `src/styles/base.css` (/v2 only) sets how large a `rem` is from the width and height of the window, so the whole design fits screens from 11 to 34 inches. Write new sizes in `rem`, and keep `px` for hairlines.
 - Motion and Anime.js run by time, not by frame. Anything moved by hand in `requestAnimationFrame` must use `follow()` or `beats()` from `src/lib/motion.ts`, so it runs at the same speed at 60, 120 and 240 Hz.
 - The logo is drawn as vector shapes in `src/components/brand/Logo.tsx`, traced over `public/brand/aashaar_new.png`. That original file is still used for link previews and search engines.
 - Staying on a section for five seconds starts its effect. `PageMotion` gives every section a shared one, and a component can add its own with `onDwell()` from `src/lib/dwell.ts`.

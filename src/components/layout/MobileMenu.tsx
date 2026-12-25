@@ -1,5 +1,6 @@
 'use client'
 
+import { isOpen, page } from '@/lib/routes'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
@@ -60,7 +61,7 @@ export function MobileMenu({ path }: { path: string }) {
       <div ref={card} id="menu" className="m-card" inert={!open} onClick={(e) => (e.target as Element).closest('a') && close()}>
         <nav aria-label="Mobile">
           {nav.map(({ label, href, icon }) => (
-            <Link key={href} href={href} aria-current={href === path ? 'page' : undefined}>
+            <Link key={href} href={href} aria-current={isOpen(href, path) ? 'page' : undefined}>
               <Icon name={icon} />
               <span>{label}</span>
               <Icon name="arrow" />
@@ -71,7 +72,7 @@ export function MobileMenu({ path }: { path: string }) {
           <h2>Our services</h2>
           <div>
             {serviceSections.map(({ id, label, img }) => (
-              <Link key={id} href={`/services#${id}`}>
+              <Link key={id} href={page(`/services#${id}`)}>
                 {photos || open ? <Photo name={img} alt="" sizes="220px" /> : <i />}
                 <span>{label}</span>
               </Link>
@@ -79,7 +80,7 @@ export function MobileMenu({ path }: { path: string }) {
           </div>
         </div>
         <div className="m-actions">
-          <ButtonLink href="/contact#quote">Get a Quote</ButtonLink>
+          <ButtonLink href={page('/contact#quote')}>Get a Quote</ButtonLink>
           <a href={`mailto:${site.email}`}>
             <Icon name="mail" />
             {site.email}

@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import Link from 'next/link'
 import { Fragment } from 'react'
 import { LogoLink } from '@/components/brand/LogoLink'
@@ -31,7 +32,7 @@ export function Footer() {
         </div>
         <nav className="f-list" data-rise aria-label="Footer">
           <h2>Explore</h2>
-          {[...nav, { label: 'FAQ', href: '/contact#faqs' }].map(({ label, href }) => (
+          {[...nav, { label: 'FAQ', href: page('/contact#faqs') }].map(({ label, href }) => (
             <Link key={href} href={href}>
               {label}
             </Link>

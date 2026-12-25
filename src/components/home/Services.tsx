@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import { ButtonLink } from '@/components/ui/Button'
 import { RiseHeading } from '@/components/ui/RiseHeading'
 import { SectionTag } from '@/components/ui/SectionTag'
@@ -12,7 +13,7 @@ export function Services() {
           <RiseHeading before="Everything a wall, floor or door" strong="could need" />
           <p data-rise>Painting, polishing, waterproofing, wallpaper and interiors, all from one company.</p>
           <div data-rise>
-            <ButtonLink href="/services" look="soft">
+            <ButtonLink href={page('/services')} look="soft">
               Explore Services
             </ButtonLink>
           </div>

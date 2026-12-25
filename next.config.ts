@@ -1,10 +1,13 @@
 import type { NextConfig } from 'next'
+import { ALL_PAGES, MOVED, to } from './src/lib/routes'
 
 // GitHub Pages only serves files, so its build writes the whole site to `out` (see .github/workflows/deploy.yml).
 const forPages = process.env.GITHUB_PAGES === 'true'
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The two designs have their own root layouts, so the 404 page needs one of its own too
+  experimental: { globalNotFound: true },
   images: {
     formats: ['image/avif', 'image/webp'],
     qualities: [75],
@@ -20,18 +23,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
   },
-  // Addresses used by the previous website, so old links and search results keep working.
   // GitHub Pages cannot redirect, so scripts/finish-pages.mjs writes small forwarding pages there instead.
   redirects: forPages
     ? undefined
     : async () => [
-        { source: '/index.html', destination: '/', permanent: true },
-        { source: '/about.html', destination: '/about', permanent: true },
-        { source: '/products.html', destination: '/#products', permanent: true },
-        { source: '/works.html', destination: '/works', permanent: true },
-        { source: '/gallery.html', destination: '/works#gallery', permanent: true },
-        { source: '/service.html', destination: '/services', permanent: true },
-        { source: '/contact.html', destination: '/contact', permanent: true },
+        // Not permanent: browsers would remember it even after the parent address changes
+        ...ALL_PAGES().map((path) => ({ source: path, destination: to(path), permanent: false })),
+        ...Object.entries(MOVED).map(([source, path]) => ({ source, destination: to(path), permanent: false })),
       ],
 }
 

@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import { ButtonLink } from '@/components/ui/Button'
 import { HeroTitle, PaintStroke } from '@/components/ui/PageHero'
 import { Photo } from '@/components/ui/Photo'
@@ -22,7 +23,7 @@ export function AboutHero() {
             interiors too.
           </p>
           <div data-in>
-            <ButtonLink href="/contact#quote">Get a Quote</ButtonLink>
+            <ButtonLink href={page('/contact#quote')}>Get a Quote</ButtonLink>
           </div>
           <ul className="proof" data-in>
             {numbers.map(([value, label]) => (

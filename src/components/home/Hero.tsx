@@ -1,3 +1,4 @@
+import { page } from '@/lib/routes'
 import { ButtonLink } from '@/components/ui/Button'
 import { HeroTitle, PaintStroke } from '@/components/ui/PageHero'
 import { yearsOfExperience } from '@/content/site'
@@ -24,7 +25,7 @@ export function Hero() {
             finished room.
           </p>
           <div data-in>
-            <ButtonLink href="/contact#quote">Start Your Project</ButtonLink>
+            <ButtonLink href={page('/contact#quote')}>Start Your Project</ButtonLink>
           </div>
           <ul className="proof" data-in>
             <li>

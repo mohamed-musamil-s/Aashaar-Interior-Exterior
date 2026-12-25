@@ -1,5 +1,6 @@
 'use client'
 
+import { page } from '@/lib/routes'
 import { inView } from 'motion'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
@@ -12,10 +13,11 @@ type Props = {
   id: string
   className: string
   logoClassName: string
+  href?: string
   /** Paint the logo each time it scrolls into view */ paintInView?: boolean
 }
 
-export function LogoLink({ id, className, logoClassName, paintInView }: Props) {
+export function LogoLink({ id, className, logoClassName, paintInView, href = page('/') }: Props) {
   const logo = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function LogoLink({ id, className, logoClassName, paintInView }: Props) {
   return (
     <Link
       className={className}
-      href="/"
+      href={href}
       aria-label="Aashaar, home"
       onPointerEnter={() => logo.current && playLogo(logo.current, 'wave')}
     >
