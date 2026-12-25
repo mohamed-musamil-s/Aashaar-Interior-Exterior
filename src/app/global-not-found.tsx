@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Layout from './v3/layout'
-import { NotFound } from '@/v3/pages/NotFound'
+import Layout from './v4/layout'
+import { NotFound } from '@/v4/pages/NotFound'
 
 export const metadata: Metadata = { title: 'Page not found | Aashaar' }
 

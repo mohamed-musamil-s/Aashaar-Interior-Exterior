@@ -18,9 +18,13 @@ import interior from '@/assets/img/interior.webp'
 import paintTypes from '@/assets/img/paint-types.webp'
 import painter from '@/assets/img/painter.webp'
 import productFilm from '@/assets/img/product-film.webp'
+import productFilmCut from '@/assets/img/product-film-cut.webp'
 import productPair from '@/assets/img/product-pair.webp'
+import productPairCut from '@/assets/img/product-pair-cut.webp'
 import productRoll from '@/assets/img/product-roll.webp'
+import productRollCut from '@/assets/img/product-roll-cut.webp'
 import productTape from '@/assets/img/product-tape.webp'
+import productTapeCut from '@/assets/img/product-tape-cut.webp'
 import roofAfter from '@/assets/img/roof-after.webp'
 import roofBefore from '@/assets/img/roof-before.webp'
 import roomPink from '@/assets/img/room-pink.webp'
@@ -77,9 +81,13 @@ export const images = {
   'paint-types': paintTypes,
   painter: painter,
   'product-film': productFilm,
+  'product-film-cut': productFilmCut,
   'product-pair': productPair,
+  'product-pair-cut': productPairCut,
   'product-roll': productRoll,
+  'product-roll-cut': productRollCut,
   'product-tape': productTape,
+  'product-tape-cut': productTapeCut,
   'roof-after': roofAfter,
   'roof-before': roofBefore,
   'room-pink': roomPink,

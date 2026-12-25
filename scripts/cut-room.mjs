@@ -1,4 +1,4 @@
-// Cuts the hero room photo into layers for src/v3/motion/HeroStage.tsx: node scripts/cut-room.mjs
+// Cuts the hero room photo into layers for src/v4/motion/HeroStage.tsx: node scripts/cut-room.mjs
 //   room-walls.webp  a mask of the painted walls, so colours and wallpaper stay behind the furniture
 //   room-raw.webp    only the wood, bleached to look unpolished
 // Run it again if src/assets/img/interior.webp is ever replaced, after redrawing the outlines below.
@@ -71,8 +71,8 @@ const soft = await image(walls).extractChannel(3).median(3).blur(0.8).raw().toBu
 for (let i = 0; i < W * H; i++) walls[i * 4 + 3] = soft[i]
 const softWood = await image(raw).extractChannel(3).median(3).blur(0.7).raw().toBuffer()
 for (let i = 0; i < W * H; i++) raw[i * 4 + 3] = softWood[i]
-await image(walls).webp({ quality: 40, alphaQuality: 90 }).toFile('src/v3/assets/room-walls.webp')
-await image(raw).webp({ quality: 78, alphaQuality: 80 }).toFile('src/v3/assets/room-raw.webp')
+await image(walls).webp({ quality: 40, alphaQuality: 90 }).toFile('src/v4/assets/room-walls.webp')
+await image(raw).webp({ quality: 78, alphaQuality: 80 }).toFile('src/v4/assets/room-raw.webp')
 
 // ---- Wallpaper: three patterns drawn in metres and laid onto each wall in perspective
 /** Corners of each wall in the photo (top left, top right, bottom right, bottom left), its width and where its pattern starts. */
@@ -190,6 +190,6 @@ await Promise.all(
       }
     return sharp(paper, { raw: { width: W, height: H, channels: 3 } })
       .webp({ quality: 42 })
-      .toFile(`src/v3/assets/paper-${name}.webp`)
+      .toFile(`src/v4/assets/paper-${name}.webp`)
   }),
 )

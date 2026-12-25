@@ -1,0 +1,1862 @@
+/*
+ * The current design: white pages, one large curved photo corner, thin amber rules, paper cards and navy bands.
+ * It is separate from the previous one in src/app/v2 and src/styles. Only the folders below are scanned, and the two
+ * have their own root layouts, so their styles never meet.
+ */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../app/v4';
+@source '../app/global-not-found.tsx';
+
+/* Taken from the logo. Amber is for rules, buttons and text on navy, never for text on white. */
+@theme static {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-paper: #f5f4ef;
+  --color-ink: #11284b;
+  --color-ink-700: color-mix(in srgb, #11284b 90%, white);
+  --color-ink-500: color-mix(in srgb, #11284b 74%, white); /* lines on navy */
+  --color-blue: #2a62ab;
+  --color-amber: #f5a930;
+  --color-mist: color-mix(in srgb, #2a62ab 28%, white); /* text on navy */
+  --color-body: color-mix(in srgb, #11284b 80%, white);
+  --color-line: color-mix(in srgb, #11284b 17%, white);
+  --color-control: color-mix(in srgb, #11284b 58%, white); /* form borders: 3:1 on white */
+  --color-soft: color-mix(in srgb, #2a62ab 13%, white);
+
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --radius-btn: 6px;
+  --radius-panel: 8px;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --header-h: 4rem;
+  --offer-h: 2.5rem; /* the strip with the current offer, at the top of every page */
+  --header-shrink: 0.5rem; /* how much slimmer the bar is once the page has scrolled */
+  /* Space the header takes at the top of the screen right now: 0 while it is tucked away. */
+  --nav-offset: var(--header-h);
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 5rem;
+    --header-shrink: 1rem;
+  }
+}
+:root[data-header='compact'] {
+  --nav-offset: calc(var(--header-h) - var(--header-shrink));
+}
+:root[data-header='hidden'] {
+  --nav-offset: 0rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-white font-sans text-body antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+}
+
+/* A phone held sideways: wide enough for two columns, but very little height. */
+@custom-variant short (@media (height < 30rem) and (width >= 36rem));
+
+/* Room for the process sheet to unfold sideways (sections/Process.tsx) */
+@custom-variant sheet (@media (width >= 64rem) and (height >= 40rem));
+@custom-variant max-sheet (@media not ((width >= 64rem) and (height >= 40rem)));
+
+@utility wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 4rem;
+  }
+}
+
+/* Type scale from the reference: desktop / tablet / phone */
+@utility text-h1 {
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  @media (width >= 40rem) {
+    font-size: 2.75rem;
+    line-height: 3.25rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+    line-height: 4rem;
+  }
+}
+@utility text-h2 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  @media (width >= 40rem) {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+    line-height: 3rem;
+  }
+}
+@utility text-lead {
+  font-size: 1rem;
+  line-height: 1.625rem;
+  @media (width >= 40rem) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+@utility eyebrow {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  @media (width >= 64rem) {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+@utility numeral {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  color: var(--color-blue);
+}
+
+/* A word being painted from left to right: anime.js moves --paint from -20% to 100%. */
+@property --paint {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -20%;
+}
+/* The headline takes the colour a visitor paints the hero's walls with. */
+@property --headline {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a62ab;
+}
+@utility paint-stroke {
+  transition: --headline 0.9s var(--ease-soft);
+  color: transparent;
+  background: linear-gradient(100deg, var(--headline) var(--paint), var(--color-ink) calc(var(--paint) + 12%));
+  background-clip: text;
+  @media (forced-colors: active) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Range slider on navy: a thin amber line with a square amber handle */
+.thin-range {
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-amber);
+  }
+  &::-moz-range-track {
+    height: 2px;
+    background: var(--color-amber);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 24px;
+    margin-top: -11px;
+    border-radius: 4px;
+    background: var(--color-amber);
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 24px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-amber);
+  }
+}
+
+/* ------------------------------------------------------------------ Header
+ * Frosted glass: a 25% white tint over a blurred page. At that tint, dark text would be lost over
+ * the navy sections, so the blur also squeezes the page's contrast and lifts it: pure black behind
+ * the bar comes out as mid-grey and white stays white. Navy text is then at least 5.5:1 on any
+ * background. Keep the three numbers together when changing them.
+ * The bar shrinks by sliding its layers up and scaling the logo, so nothing is laid out again. */
+.site-header {
+  --glass: contrast(0.4) brightness(1.43);
+  pointer-events: none; /* the strip left free when the bar shrinks belongs to the page */
+  transition: translate 0.3s var(--ease-soft);
+  & > * {
+    pointer-events: auto;
+  }
+  & :focus-visible {
+    outline-color: var(--color-ink);
+  }
+  [data-header='hidden'] & {
+    translate: 0 -100%;
+  }
+}
+.header-glass {
+  border-bottom: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.25);
+  box-shadow: 0 10px 30px -18px rgb(17 40 75 / 0.35);
+  -webkit-backdrop-filter: blur(10px) var(--glass);
+  backdrop-filter: blur(10px) var(--glass);
+  transition: translate 0.3s ease-in-out;
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    translate: 0 calc(var(--header-shrink) * -1);
+    -webkit-backdrop-filter: blur(16px) var(--glass);
+    backdrop-filter: blur(16px) var(--glass);
+  }
+}
+.header-row {
+  pointer-events: none;
+  transition: translate 0.3s ease-in-out;
+  & > * {
+    pointer-events: auto;
+  }
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    translate: 0 calc(var(--header-shrink) / -2);
+  }
+}
+.header-logo {
+  transform-origin: left;
+  transition: scale 0.3s ease-in-out;
+  :root:is([data-header='compact'], [data-header='hidden']) & {
+    scale: 0.84;
+  }
+}
+/* A band of warm light crosses the glass when the bar arrives and when the pointer enters it. It is
+ * not a loop: text beside endless movement is hard to read (WCAG 2.2.2). */
+.header-light {
+  background: linear-gradient(100deg, transparent, rgb(245 169 48 / 0.45) 45%, rgb(255 255 255 / 0.9) 55%, transparent);
+  transform: translateX(-110%);
+  :root:not([data-header='hidden']) & {
+    animation: header-light 1.8s 0.25s ease-in-out;
+  }
+  :root:not([data-header='hidden']) .site-header:hover & {
+    animation: header-light-again 1.8s ease-in-out;
+  }
+}
+@keyframes header-light {
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes header-light-again {
+  to {
+    transform: translateX(260%);
+  }
+}
+/* Links: a line draws in from the left and leaves to the right. */
+.nav-link {
+  position: relative;
+  padding-block: 0.75rem;
+  color: var(--color-ink);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.375rem;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.25s ease-in-out;
+  }
+  &:is(:hover, :focus-visible, [aria-expanded='true'], [data-current])::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+/* The services card: the same glass with more white in it, because it holds small text. */
+.services-card {
+  transform: translate(-50%, -0.625rem);
+  pointer-events: none;
+  transition: transform 0.25s ease-in-out;
+  & > div {
+    /* Faded here, not on the wrapper: a see-through parent would switch the blur off. */
+    opacity: 0;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.72);
+    box-shadow: 0 28px 56px -24px rgb(17 40 75 / 0.45);
+    -webkit-backdrop-filter: blur(16px) var(--glass);
+    backdrop-filter: blur(16px) var(--glass);
+    transition: opacity 0.25s ease-in-out;
+  }
+  &[data-open] {
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+    & > div {
+      opacity: 1;
+    }
+  }
+}
+/* Phone menu: the services fade and slide in when their row is opened. */
+details[open] > .menu-services > li {
+  animation: menu-service 0.25s ease-in-out;
+}
+@keyframes menu-service {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .header-glass,
+  .header-row,
+  .header-logo,
+  .nav-link::after,
+  .services-card,
+  .services-card > div {
+    transition: none;
+  }
+  .header-light,
+  .menu-services > li {
+    animation: none !important;
+  }
+}
+/* Solid where glass is not possible or not wanted. */
+@media (prefers-reduced-transparency: reduce) {
+  .header-glass,
+  .services-card > div {
+    background: var(--color-white);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-glass,
+  .services-card > div {
+    background: rgb(255 255 255 / 0.96);
+  }
+}
+
+/* ------------------------------------------------------------------ Services wall
+ * Phones and tablets: slats lying on top of each other, turning on their long axis.
+ * Desktop: upright blades. --turn is 1 before the open blade, -1 after it, 0 for the open one. */
+.louvre {
+  --closed: 4.25rem;
+  --open: 30rem;
+  --gap: 0.5rem;
+  --shut: rotateX(88deg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  perspective: 1500px;
+  @media (width >= 64rem) {
+    --closed: 7.4cqw;
+    --gap: 0.625rem;
+    --open: calc(100cqw - 5 * (var(--closed) + var(--gap)));
+    --shut: rotateY(88deg);
+    flex-direction: row;
+    height: clamp(30rem, 74svh, 44rem);
+    perspective: 2200px;
+  }
+}
+.blade {
+  --swing: rotateX(calc(var(--turn) * -24deg));
+  position: relative;
+  flex: none;
+  height: var(--closed);
+  transform-style: preserve-3d;
+  transition:
+    height 0.9s var(--ease-soft),
+    width 0.9s var(--ease-soft);
+  &[data-open] {
+    height: var(--open);
+    z-index: 1;
+  }
+  @media (width >= 64rem) {
+    --swing: rotateY(calc(var(--turn) * 40deg));
+    width: var(--closed);
+    height: auto;
+    &[data-open] {
+      width: var(--open);
+      height: auto;
+    }
+  }
+}
+.blade-card {
+  position: absolute;
+  inset: 0;
+  transform: var(--swing);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-soft);
+  /* Before the wall is seen, every blade stands edge-on: a closed blind. */
+  .louvre:not([data-seen]) & {
+    transform: var(--shut);
+  }
+  /* The amber edge that shows while a blade is turned */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: var(--color-amber);
+    inset: 0 0 auto;
+    height: 10px;
+    transform-origin: top;
+    transform: rotateX(-90deg);
+  }
+  &::after {
+    inset: auto 0 0;
+    transform-origin: bottom;
+    transform: rotateX(90deg);
+  }
+  @media (width >= 64rem) {
+    &::before {
+      inset: 0 auto 0 0;
+      width: 12px;
+      height: auto;
+      transform-origin: left;
+      transform: rotateY(90deg);
+    }
+    &::after {
+      inset: 0 0 0 auto;
+      width: 12px;
+      height: auto;
+      transform-origin: right;
+      transform: rotateY(-90deg);
+    }
+  }
+}
+.blade-photo {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--open);
+  translate: 0 -50%;
+  @media (width >= 64rem) {
+    inset: 0 auto 0 50%;
+    width: var(--open);
+    height: auto;
+    translate: -50% 0;
+  }
+}
+.blade-button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  text-align: left;
+  [data-open] > * & {
+    align-items: flex-start;
+    padding-top: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    flex-direction: column;
+    padding: 1.5rem 0;
+    [data-open] > * & {
+      padding: 1.5rem;
+    }
+  }
+}
+.blade-label {
+  font-weight: 600;
+  line-height: 1.375rem;
+  @media (width >= 64rem) {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    margin-top: auto;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+}
+.blade-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.25rem;
+  @media (width >= 64rem) {
+    right: auto;
+    width: var(--open);
+    padding: 2.25rem;
+  }
+}
+.blade-art {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 9.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 24px 40px -18px rgb(17 40 75 / 0.65);
+  transform: translateZ(40px) scale(0.5) rotateY(70deg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.35s var(--ease-soft),
+    opacity 0.2s;
+  [data-open] & {
+    transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -10px), 60px)
+      rotateY(calc(var(--mx, 0) * 12deg - 6deg)) rotateX(calc(var(--my, 0) * -8deg));
+    opacity: 1;
+    transition:
+      transform 0.7s var(--ease-soft),
+      opacity 0.3s 0.25s;
+  }
+  @media (width >= 40rem) {
+    width: 13rem;
+  }
+  @media (width >= 64rem) {
+    top: 2rem;
+    right: 2.25rem;
+    width: clamp(10rem, 30svh, 18rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blade,
+  .blade-card,
+  .blade-art,
+  .blade-text {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ Process sheet */
+:root {
+  --panel: clamp(13rem, 22vw, 22rem);
+}
+/* Drawing paper with a faint grid, and its blue-black back */
+.paper {
+  background:
+    linear-gradient(rgb(17 40 75 / 0.045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(90deg, rgb(17 40 75 / 0.045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    var(--color-white);
+}
+.paper-back {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    var(--color-ink);
+}
+
+/* ------------------------------------------------------------------ Request drawer
+ * Hinged on the right edge of the screen: it swings open like a door, and its fields follow. */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100vw, 34rem);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform-origin: right;
+  transform: perspective(1400px) rotateY(82deg);
+  opacity: 0;
+  transition:
+    transform 0.55s var(--ease-soft),
+    opacity 0.35s,
+    overlay 0.55s allow-discrete,
+    display 0.55s allow-discrete;
+  &::backdrop {
+    background: rgb(17 40 75 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 0.55s,
+      backdrop-filter 0.55s,
+      overlay 0.55s allow-discrete,
+      display 0.55s allow-discrete;
+  }
+  &[open] {
+    transform: perspective(1400px);
+    opacity: 1;
+    transition-duration: 0.8s, 0.25s, 0.8s, 0.8s;
+    &::backdrop {
+      background: rgb(17 40 75 / 0.72);
+      backdrop-filter: blur(6px);
+    }
+  }
+}
+@starting-style {
+  .drawer[open] {
+    transform: perspective(1400px) rotateY(82deg);
+    opacity: 0;
+    &::backdrop {
+      background: rgb(17 40 75 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+}
+@keyframes drawer-item {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}
+.drawer[open] .drawer-items > * {
+  animation: drawer-item 0.7s var(--ease-soft) backwards;
+  animation-delay: calc(0.18s + sibling-index() * 0.06s);
+}
+@supports not (animation-delay: calc(sibling-index() * 1s)) {
+  .drawer[open] .drawer-items > * {
+    animation-delay: 0.22s;
+  }
+}
+/* The page behind an open drawer stays where it is. */
+html:has(.drawer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer::backdrop {
+    transition: none;
+  }
+  .drawer[open] .drawer-items > * {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Shared with the previous design
+ * Classes used by components in src/components that both designs show. */
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .paint {
+  fill: var(--paint-on, var(--color-amber));
+  stroke: none;
+}
+.icon .touch {
+  stroke: var(--paint-on, var(--color-amber));
+}
+.icon .solid {
+  fill: currentColor;
+  stroke: none;
+}
+.sr {
+  @apply sr-only;
+}
+
+/* The logo is plain shapes at rest. Masks go on only while play-logo.ts is running. */
+.logo {
+  overflow: visible;
+  stroke: none;
+}
+.logo mask path {
+  stroke: #fff;
+  stroke-width: 92;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 1 1;
+}
+.logo mask path[data-draw='arrow'] {
+  stroke-width: 74;
+}
+.logo[data-play='paint'] [data-part],
+.logo[data-play='wave'] [data-part='arrow'] {
+  mask: var(--mask);
+}
+.logo[data-play='paint'] [data-part='word'] {
+  clip-path: var(--clip);
+}
+.logo-light [data-letter] path[fill='#000'] {
+  fill: #fff;
+}
+
+/* Before and after (components/ui/Compare.tsx) */
+.compare {
+  --x: 50%;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  touch-action: pan-y;
+  & img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .clip {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--x)) 0 0);
+  }
+  & .lab {
+    position: absolute;
+    bottom: 1rem;
+    border-radius: var(--radius-btn);
+    background: var(--color-ink);
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    pointer-events: none;
+    &.l {
+      left: 1rem;
+    }
+    &.r {
+      right: 1rem;
+    }
+  }
+  & .line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--x);
+    width: 2px;
+    translate: -1px 0;
+    background: var(--color-amber);
+    pointer-events: none;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1.125rem;
+      height: 2.5rem;
+      translate: -50% -50%;
+      border-radius: 4px;
+      background: var(--color-amber);
+    }
+  }
+  & input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* Newsletter (components/layout/NewsletterForm.tsx) */
+.under {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The gallery's large view (components/works/Lightbox.tsx) */
+.box {
+  width: fit-content;
+  max-width: min(68.75rem, 94vw);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--color-white);
+  color: var(--color-body);
+  &::backdrop {
+    background: rgb(17 40 75 / 0.86);
+    backdrop-filter: blur(6px);
+  }
+}
+.box-media {
+  display: grid;
+  place-items: center;
+  background: var(--color-paper);
+  & :is(img, video) {
+    width: auto;
+    max-width: min(68.75rem, 94vw);
+    max-height: calc(92dvh - 6rem);
+  }
+}
+.box-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.75rem 0.875rem 0.75rem 1.25rem;
+  @media (width >= 40rem) {
+    min-width: 30rem;
+  }
+  & p {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  & b {
+    display: block;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  & .arrows {
+    display: flex;
+    gap: 0.25rem;
+  }
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+    &:hover {
+      background: var(--color-ink);
+      color: #fff;
+    }
+    & svg {
+      width: 1.375rem;
+    }
+  }
+}
+
+/* The 3D wall (sections/WallSteps.tsx): the drawing appears over a picture of the finished wall. */
+.wall-stage :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall-stage canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.wall-stage[data-ready] canvas {
+  opacity: 1;
+}
+
+/* Answers that grow open instead of jumping, in browsers that can */
+@supports (interpolate-size: allow-keywords) {
+  .soft-open {
+    interpolate-size: allow-keywords;
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.6s var(--ease-soft),
+        content-visibility 0.6s allow-discrete;
+    }
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+}
+
+/*
+ * Deck of shade cards (motion/FanDeck.tsx). Every card turns around the rivet near its foot. `--place` is how far it is
+ * from the front card.
+ */
+[data-shade='blue'] {
+  --shade: #2a62ab;
+}
+[data-shade='amber'] {
+  --shade: #f5a930;
+}
+[data-shade='ink'] {
+  --shade: #1a3661;
+}
+[data-shade='sky'] {
+  --shade: #8fb0da;
+}
+[data-shade='cream'] {
+  --shade: #fad9a3;
+}
+[data-shade='slate'] {
+  --shade: #57708f;
+}
+[data-shade='sand'] {
+  --shade: #e2dcc8;
+}
+[data-shade='mist'] {
+  --shade: #bfd0e8;
+}
+.deck {
+  container-type: inline-size;
+}
+.deck-cards {
+  --card-h: min(31rem, 82cqw);
+  --step: calc(81deg / var(--cards)); /* the more cards, the closer together */
+  position: relative;
+  height: calc(var(--card-h) + 3rem);
+  @container (width < 30rem) {
+    --card-h: 80cqw;
+    --step: calc(63deg / var(--cards));
+  }
+}
+.deck-card {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: calc(var(--card-h) * 0.37);
+  height: var(--card-h);
+  margin-left: calc(var(--card-h) * -0.185);
+  padding: calc(var(--card-h) * 0.018);
+  border-radius: calc(var(--card-h) * 0.022);
+  /* Card stock: a lit upper edge, a darker lower one, and a sheen across the coated front */
+  background: linear-gradient(100deg, #fff 0 40%, #f3f1ea);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset -1px 0 0 rgb(17 40 75 / 0.14),
+    0 1px 1px rgb(17 40 75 / 0.22),
+    0 10px 22px -8px rgb(17 40 75 / 0.38);
+  transform-origin: 50% 91%;
+  rotate: calc(var(--place) * 1.2deg);
+  cursor: pointer;
+  transition:
+    rotate 1.1s cubic-bezier(0.3, 1.25, 0.45, 1),
+    translate 0.5s var(--ease-soft),
+    z-index 0.45s;
+  [data-seen] > .deck-cards > & {
+    rotate: calc(var(--place) * var(--step));
+  }
+  &:hover {
+    translate: 0 -0.625rem;
+  }
+}
+.deck-paint {
+  position: relative;
+  display: grid;
+  grid-template-rows: 2.4fr 1fr 1fr;
+  gap: calc(var(--card-h) * 0.008);
+  overflow: hidden;
+  border-radius: calc(var(--card-h) * 0.012);
+  & i {
+    background: var(--shade);
+    &:nth-child(2) {
+      background: color-mix(in srgb, var(--shade) 72%, white);
+    }
+    &:nth-child(3) {
+      background: color-mix(in srgb, var(--shade) 44%, white);
+    }
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(112deg, rgb(255 255 255 / 0.28), transparent 32% 68%, rgb(17 40 75 / 0.14)),
+      repeating-linear-gradient(94deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px);
+  }
+}
+.deck-label {
+  height: calc(var(--card-h) * 0.33);
+  padding: calc(var(--card-h) * 0.028) calc(var(--card-h) * 0.02);
+  color: var(--color-ink);
+  font-size: calc(var(--card-h) * 0.042);
+  line-height: 1.2;
+  font-weight: 600;
+  & b {
+    display: block;
+    margin-bottom: 0.25em;
+    color: var(--color-body);
+    font-size: 0.75em;
+    font-weight: 500;
+  }
+}
+.deck-rivet {
+  position: absolute;
+  bottom: calc(var(--card-h) * 0.09 - var(--card-h) * 0.025);
+  left: 50%;
+  width: calc(var(--card-h) * 0.05);
+  height: calc(var(--card-h) * 0.05);
+  margin-left: calc(var(--card-h) * -0.025);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 8%, #d5dbe4 24%, #8b98aa 62%, #5a687c);
+  box-shadow:
+    inset 0 0 0 calc(var(--card-h) * 0.006) rgb(255 255 255 / 0.35),
+    0 2px 4px rgb(17 40 75 / 0.5);
+}
+.deck-chip {
+  background: linear-gradient(var(--shade) 62%, #fff 62%);
+  box-shadow:
+    0 0 0 1px rgb(17 40 75 / 0.18),
+    0 2px 4px -1px rgb(17 40 75 / 0.35);
+}
+
+/*
+ * Taped questions (ui/TapedQuestions.tsx). `--peel` runs from 0 (stuck down) to 1 (rolled up at the left). The strip is
+ * cut off where the roll is, and the roll grows as it takes up more tape.
+ */
+@property --peel {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.taped {
+  --peel: 0;
+  --tape: #f7ecd3;
+  position: relative;
+  border-radius: 3px;
+  background: var(--color-blue) linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 40%, rgb(17 40 75 / 0.16));
+  color: #fff;
+  transition: --peel 0.95s cubic-bezier(0.5, 0.05, 0.2, 1);
+  &[open] {
+    --peel: 1;
+  }
+  & summary {
+    position: relative;
+    display: block;
+    border-radius: inherit;
+    list-style: none;
+    cursor: pointer;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline-offset: 6px;
+    }
+  }
+}
+.taped-text {
+  display: flex;
+  align-items: center;
+  min-height: 3.75rem;
+  padding: 0.875rem 1.5rem 0.875rem 3.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.tape {
+  position: absolute;
+  inset: -0.1875rem -0.375rem;
+  rotate: calc(var(--lean) * 0.12deg);
+  filter: drop-shadow(0 1px 1px rgb(17 40 75 / 0.28)) drop-shadow(0 3px 5px rgb(17 40 75 / 0.12));
+}
+.tape-strip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding-inline: 0.375rem;
+  color: var(--color-ink);
+  /* Crepe paper: very fine creases across the strip, light from above */
+  background:
+    repeating-linear-gradient(
+      90.6deg,
+      rgb(112 78 20 / 0.035) 0 1px,
+      transparent 1px 2px,
+      rgb(255 255 255 / 0.2) 2px 3px,
+      transparent 3px 5px
+    ),
+    repeating-linear-gradient(89deg, transparent 0 37px, rgb(112 78 20 / 0.03) 41px, transparent 46px 71px),
+    linear-gradient(rgb(255 255 255 / 0.45), transparent 30% 78%, rgb(112 78 20 / 0.09)), var(--tape);
+  clip-path: inset(0 calc(var(--peel) * 100%) 0 0);
+  /* Torn ends */
+  mask:
+    conic-gradient(from 45deg at left, transparent, #000 1deg 89deg, transparent 90deg) left / 51% 0.375rem repeat-y,
+    conic-gradient(from -135deg at right, transparent, #000 1deg 89deg, transparent 90deg) right / 51% 0.375rem repeat-y;
+  & .taped-text {
+    transition: color 0.2s;
+  }
+}
+.taped:hover .tape-strip .taped-text {
+  color: var(--color-blue);
+}
+.tape-roll {
+  --size: calc(0.625rem + var(--peel) * 1.25rem);
+  position: absolute;
+  inset-block: -0.3125rem -0.25rem;
+  left: calc((1 - var(--peel)) * (100% - 0.25rem) + var(--peel) * 0.625rem);
+  width: var(--size);
+  border-radius: calc(var(--size) / 2) / calc(var(--size) * 0.17);
+  background:
+    repeating-linear-gradient(90deg, rgb(112 78 20 / 0.06) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #b99c62, #ecd7a9 22%, #fdf3da 44%, #ead4a4 70%, #a98a50);
+  box-shadow: 0.375rem 0.25rem 0.625rem rgb(17 40 75 / 0.42);
+  /* The top of the roll: layers of tape around the open core */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--size) * 0.34);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      #5b4320 0 26%,
+      #caa968 28% 34%,
+      #f7e6bf 36% 48%,
+      #e2c78f 50% 54%,
+      #f9ebca 56% 72%,
+      #e2c78f 74% 78%,
+      #fbf0d5 80%
+    );
+    opacity: calc(var(--peel) * 3);
+  }
+}
+.taped-answer {
+  max-width: 47rem;
+  padding: 0.25rem 1.5rem 1.5rem 3.5rem;
+  line-height: 1.625rem;
+  text-wrap: pretty;
+}
+@media (prefers-reduced-motion: reduce) {
+  .taped,
+  .deck-card,
+  .soft-open::details-content {
+    transition: none;
+  }
+}
+
+/*
+ * Why choose us (motion/CutWords.tsx). Each word is a hole in a white wall. The wall is a white sheet with black letters,
+ * laid over the photo with `screen`: white stays white, and black lets the photo through. `--at` runs from 0 to 1 while the
+ * work is being done. Without scripts it stays at 1, finished.
+ */
+@property --at {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.cut-list {
+  position: relative; /* keeps the headings for screen readers inside the part that scrolls */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(80vw, 24rem);
+  gap: 2rem;
+  /* Swiped through on small screens, out to the edge of the page */
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+  scroll-padding-inline: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  @media (width >= 40rem) {
+    margin-inline: -2.5rem;
+    padding-inline: 2.5rem;
+    scroll-padding-inline: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 0.5rem;
+  }
+  & > article {
+    container-type: inline-size;
+    scroll-snap-align: start;
+  }
+}
+.cut {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-white);
+  /* The longest word, Efficiency, fills the column */
+  font-size: calc(100cqw / 4.12);
+}
+.cut-word {
+  display: block;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.cut-wall {
+  position: relative;
+  background: #fff;
+  color: #000;
+  mix-blend-mode: screen;
+  /* A hair larger than the photo, so nothing shows round the edge */
+  box-shadow: 0 0 0 2px #fff;
+}
+.cut-depth {
+  position: absolute;
+  inset: 0;
+  filter: url(#cut-depth);
+}
+.cut-photo {
+  position: absolute;
+  inset: 0;
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+  [data-work='efficiency'] & img {
+    object-position: 50% 30%;
+  }
+}
+
+/* What is there before the work: a dark hole, raw wood or an unpainted roof */
+.cut-cover {
+  --edge: calc(var(--at) * 125% - 12%);
+  background: var(--color-ink);
+  mask: linear-gradient(100deg, transparent var(--edge), #000 calc(var(--edge) + 1.5%));
+  [data-work='efficiency'] & {
+    /* Two painters, one from each side, who meet in the middle */
+    --half: calc(var(--at) * 51.5%);
+    background: var(--color-blue);
+    mask: linear-gradient(
+      90deg,
+      transparent var(--half),
+      #000 calc(var(--half) + 0.8%) calc(99.2% - var(--half)),
+      transparent calc(100% - var(--half))
+    );
+  }
+}
+/* What passes over: a fold of clear film, the shine of fresh polish, and two wet edges of paint */
+.cut-edge {
+  --edge: calc(var(--at) * 125% - 12%);
+  opacity: min(1, calc((1 - var(--at)) * 12), calc(var(--at) * 20));
+  background: linear-gradient(
+    100deg,
+    transparent calc(var(--edge) - 9%),
+    rgb(255 255 255 / 0.55) calc(var(--edge) - 6%),
+    rgb(255 255 255 / 0.1) calc(var(--edge) - 3.5%),
+    rgb(255 255 255 / 0.9) var(--edge),
+    rgb(17 40 75 / 0.3) calc(var(--edge) + 1%),
+    rgb(255 255 255 / 0.6) calc(var(--edge) + 2%),
+    transparent calc(var(--edge) + 4%)
+  );
+  [data-work='quality'] & {
+    background: linear-gradient(
+      100deg,
+      transparent calc(var(--edge) - 20%),
+      rgb(255 244 220 / 0.85) calc(var(--edge) - 1%),
+      transparent calc(var(--edge) + 2%)
+    );
+    mix-blend-mode: soft-light;
+  }
+  [data-work='efficiency'] & {
+    --half: calc(var(--at) * 51.5%);
+    --wet: transparent, rgb(255 255 255 / 0.75) 45%, rgb(17 40 75 / 0.45) 75%, transparent;
+    background:
+      linear-gradient(90deg, var(--wet)) calc(var(--half) - 1.5%) 0 / 4% 100% no-repeat,
+      linear-gradient(-90deg, var(--wet)) calc(101.5% - var(--half)) 0 / 4% 100% no-repeat;
+  }
+}
+.cut-text {
+  margin-top: 1rem;
+  & > p {
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+  & dl {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  & dt {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  & dd {
+    margin-top: 0.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.4375rem;
+    text-wrap: pretty;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cuts[data-state='wait'] {
+    & .cut {
+      --at: 0;
+    }
+    & .cut-text {
+      opacity: 0;
+    }
+  }
+  .cuts[data-state='seen'] {
+    & .cut {
+      animation: cut-work 1.7s calc(0.15s + var(--turn) * 0.35s) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+    }
+    & .cut-text {
+      animation: cut-words 0.8s calc(0.35s + var(--turn) * 0.35s) var(--ease-soft) both;
+    }
+  }
+}
+@keyframes cut-work {
+  from {
+    --at: 0;
+  }
+  to {
+    --at: 1;
+  }
+}
+@keyframes cut-words {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .cut-word {
+    forced-color-adjust: none;
+  }
+}
+
+/* Splash screen (components/brand/Intro.tsx), on the first visit of a session. lib/splash.ts switches it on. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  place-items: center;
+  background: var(--color-paper);
+}
+.intro-on {
+  & .intro {
+    display: grid;
+  }
+  & body {
+    overflow: hidden;
+  }
+  & .header-logo {
+    visibility: hidden;
+  }
+}
+.intro-logo {
+  width: min(54vw, 18.75rem);
+}
+html:not(.opening) .intro-logo:not([data-painted]) {
+  opacity: 0; /* an empty wall until the painting starts */
+}
+
+/*
+ * Newsletter (layout/Subscribe.tsx). The envelope is a stack of sheets a pixel or so apart, so it can really be turned
+ * over: back, letter, pocket, flap, and the addressed side facing the other way.
+ */
+.post-stage {
+  --w: min(21rem, 62vw);
+  --slow: 0.75s;
+  justify-self: center;
+  padding: calc(var(--w) * 0.36) 1rem 1rem;
+  perspective: 70rem;
+  &::before {
+    content: '';
+    display: block;
+    width: 92%;
+    height: 1.5rem;
+    margin: 0 auto -1.5rem;
+    border-radius: 50%;
+    background: rgb(17 40 75 / 0.55);
+    filter: blur(0.9rem);
+    translate: 0 calc(var(--w) * 0.6);
+  }
+}
+.envelope {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 320 / 200;
+  transform-style: preserve-3d;
+  transform: rotate3d(0.5, 0.35, -0.35, 9deg);
+  transition: transform 1.1s 0s cubic-bezier(0.5, 0, 0.2, 1);
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+.envelope-back {
+  border-radius: 0.25rem;
+  background: linear-gradient(rgb(0 0 0 / 0.3), transparent 60%), var(--color-ink);
+}
+.envelope-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  inset: 5% 5% auto !important;
+  height: 90%;
+  padding: 0.875rem 1.125rem;
+  border-radius: 0.1875rem;
+  background: linear-gradient(100deg, #fff, #f7f5ee);
+  box-shadow: 0 0 0.75rem rgb(17 40 75 / 0.3);
+  color: var(--color-ink);
+  font-size: calc(var(--w) / 21);
+  line-height: 1.3;
+  transform: translate3d(0, -38%, 1px);
+  transition: transform var(--slow) 0.55s var(--ease-soft);
+  .post:has(input:focus) :not([data-sent]) > & {
+    transform: translate3d(0, -45%, 1px);
+  }
+  & svg {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    height: calc(var(--w) / 7);
+  }
+  & b {
+    max-width: 65%;
+    font-weight: 700;
+  }
+  & i {
+    width: 100%;
+    height: 1px;
+    margin-top: 0.75rem;
+    background: var(--color-line);
+  }
+}
+.envelope-line {
+  max-width: 68%;
+  overflow: hidden;
+  color: var(--color-blue);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.envelope-pocket {
+  width: 100%;
+  height: 100%;
+  transform: translateZ(2px);
+}
+.envelope-flap {
+  aspect-ratio: 320 / 126;
+  bottom: auto !important;
+  transform-origin: top;
+  transform-style: preserve-3d;
+  transform: rotateX(180deg) translateZ(3px);
+  transition: transform 0.6s 0.35s cubic-bezier(0.5, 0, 0.3, 1);
+  & svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    backface-visibility: hidden;
+  }
+}
+.envelope-liner {
+  transform: scale3d(1, 1, -1);
+}
+.envelope-outside {
+  filter: drop-shadow(0 2px 3px rgb(17 40 75 / 0.35));
+}
+.envelope-front {
+  --stripe: repeating-linear-gradient(
+    -55deg,
+    var(--color-amber) 0 0.75rem,
+    #fbf8f0 0.75rem 1.25rem,
+    var(--color-ink) 1.25rem 2rem,
+    #fbf8f0 2rem 2.5rem
+  );
+  border: 0.5rem solid transparent;
+  border-radius: 0.25rem;
+  background:
+    linear-gradient(160deg, #fffdf8, #f1ebdd) padding-box,
+    var(--stripe) border-box;
+  color: var(--color-ink);
+  backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
+}
+.envelope-address {
+  position: absolute;
+  inset: auto 1.25rem 18% 24%;
+  display: grid;
+  font-size: calc(var(--w) / 26);
+  & b {
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-line);
+    padding-block: 0.25rem;
+    font-size: 1.25em;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.envelope-stamp {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  width: 21%;
+  aspect-ratio: 5 / 6;
+  padding: 2.4%;
+  /* Perforated edges */
+  --hole: calc(var(--w) * 0.021);
+  background: #fff;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--hole)) calc(100% - var(--hole)) no-repeat,
+    radial-gradient(circle, transparent 38%, #000 42%) 0 0 / var(--hole) var(--hole) round;
+  opacity: 0;
+  scale: 1.7;
+  rotate: 9deg;
+  transition: none;
+  & > span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 6%;
+    background: var(--color-soft);
+  }
+  & svg {
+    width: 100%;
+  }
+}
+.envelope-mark {
+  position: absolute;
+  top: 9%;
+  right: 13%;
+  width: 46%;
+  rotate: -7deg;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+/* Sent: the letter goes in, the flap closes, the envelope turns over, then the stamp and the postmark come down */
+.envelope[data-sent] {
+  transform: rotateY(180deg) rotate3d(0.6, 0.2, 0.3, 8deg);
+  transition-delay: 1.05s;
+  & .envelope-letter {
+    transform: translate3d(0, 2%, 1px);
+    transition-delay: 0s;
+  }
+  & .envelope-flap {
+    transform: rotateX(0deg) translateZ(3px);
+    transition-delay: 0.5s;
+  }
+  & .envelope-stamp {
+    opacity: 1;
+    scale: 1;
+    rotate: 2deg;
+    transition: all 0.28s 2.05s cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  & .envelope-mark {
+    opacity: 0.75;
+    transition: opacity 0.12s 2.6s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .envelope * {
+    transition: none !important;
+  }
+}
+
+/* Contact: the paint of a choice spreads from where it was touched */
+@property --spread {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.choice {
+  background: radial-gradient(
+    circle at var(--px, 50%) var(--py, 50%),
+    var(--color-ink) var(--spread),
+    transparent calc(var(--spread) + 1px)
+  );
+  transition:
+    --spread 0.5s var(--ease-soft),
+    color 0.25s,
+    border-color 0.25s;
+  &:has(:checked) {
+    --spread: 16rem;
+  }
+}
+
+/* The letter is written in from the left, line by line, and the map opens like a folded leaf */
+@media (prefers-reduced-motion: no-preference) {
+  .letter[data-state='wait'] :is(form > *) {
+    clip-path: inset(-0.5rem 100% -0.5rem -0.5rem);
+  }
+  /* Not the choices that take the place of the send button */
+  .letter[data-state='seen'] form > :not(:has([role='status'])) {
+    animation: write 0.95s calc(0.15s + var(--line, 8) * 0.17s) cubic-bezier(0.5, 0.1, 0.3, 1) both;
+    &:nth-child(1) {
+      --line: 0;
+    }
+    &:nth-child(2) {
+      --line: 1;
+    }
+    &:nth-child(3) {
+      --line: 2;
+    }
+    &:nth-child(4) {
+      --line: 3;
+    }
+    &:nth-child(5) {
+      --line: 4;
+    }
+    &:nth-child(6) {
+      --line: 5;
+    }
+    &:nth-child(7) {
+      --line: 6;
+    }
+    &:nth-child(8) {
+      --line: 7;
+    }
+  }
+  .map-leaf {
+    perspective: 90rem;
+    & > * {
+      transform-origin: left;
+    }
+    &[data-state='wait'] > * {
+      transform: rotateY(84deg);
+    }
+    &[data-state='seen'] > * {
+      animation: leaf 1.5s 0.35s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    }
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(-0.5rem 100% -0.5rem -0.5rem);
+  }
+  to {
+    clip-path: inset(-0.5rem -0.5rem -0.5rem -0.5rem);
+  }
+}
+@keyframes leaf {
+  from {
+    transform: rotateY(84deg);
+    filter: brightness(0.35);
+  }
+  72% {
+    transform: rotateY(-7deg);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}
+
+/*
+ * Products (motion/ProductBox.tsx). An open box made of five boards that meet in 3D. All sizes follow the width of the
+ * stage (cqw), so the box is the same on every screen. `--rx` and `--ry` turn it.
+ */
+.crate {
+  container-type: inline-size;
+}
+.crate-stage {
+  --deep: 34cqw;
+  --base: 17deg;
+  --board: var(--color-blue);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 88cqw;
+  perspective: 230cqw;
+  .crate-item:nth-child(even) & {
+    --base: -17deg;
+  }
+  &[data-colour='ink'] {
+    --board: color-mix(in srgb, var(--color-ink) 88%, white);
+  }
+  &[data-colour='amber'] {
+    --board: var(--color-amber);
+  }
+  &[data-colour='sky'] {
+    --board: color-mix(in srgb, var(--color-blue) 42%, white);
+  }
+  /* Its shadow on the ground */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto 8cqw 1cqw;
+    height: 9cqw;
+    border-radius: 50%;
+    background: rgb(17 40 75 / 0.42);
+    filter: blur(4cqw);
+  }
+}
+.crate-box {
+  position: relative;
+  width: 74cqw;
+  height: 68cqw;
+  transform-style: preserve-3d;
+  transform: translateZ(-6cqw) rotateX(var(--rx, -9deg)) rotateY(var(--ry, var(--base)));
+  transition: transform 0.7s var(--ease-soft);
+  & > i {
+    position: absolute;
+    display: block;
+  }
+}
+.crate-back {
+  inset: -1px; /* a hair over the other boards, so no seam shows */
+  transform: translateZ(calc(var(--deep) * -1));
+  background:
+    radial-gradient(ellipse 70% 75% at 50% 18%, rgb(255 255 255 / 0.42), transparent),
+    linear-gradient(transparent 55%, rgb(5 13 28 / 0.35)), var(--board);
+}
+.crate-left,
+.crate-right {
+  top: 0;
+  width: calc(var(--deep) + 1px);
+  height: 100%;
+}
+.crate-left {
+  left: 0;
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, rgb(5 13 28 / 0.12), rgb(5 13 28 / 0.42)), var(--board);
+}
+.crate-right {
+  right: 0;
+  transform-origin: right;
+  transform: rotateY(-90deg);
+  background: linear-gradient(-90deg, rgb(255 255 255 / 0.14), rgb(5 13 28 / 0.26)), var(--board);
+}
+.crate-top,
+.crate-floor {
+  left: 0;
+  width: 100%;
+  height: calc(var(--deep) + 1px);
+}
+.crate-top {
+  top: 0;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08)), var(--board);
+}
+.crate-floor {
+  bottom: 0;
+  transform-origin: bottom;
+  transform: rotateX(90deg);
+  background: linear-gradient(rgb(5 13 28 / 0.4), rgb(255 255 255 / 0.12)), var(--board);
+  /* The shadow under the product */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 22% 16% 30%;
+    border-radius: 50%;
+    background: rgb(5 13 28 / 0.62);
+    filter: blur(2.4cqw);
+    transition:
+      translate 0.7s var(--ease-soft),
+      scale 0.7s var(--ease-soft),
+      opacity 0.7s;
+  }
+}
+/* The cut edge of the boards */
+.crate-rim {
+  inset: 0;
+  border: 1.5cqw solid color-mix(in srgb, var(--board) 62%, white);
+  box-shadow:
+    inset 0 0 2cqw rgb(5 13 28 / 0.35),
+    0 0 0 0.5px rgb(17 40 75 / 0.25);
+  pointer-events: none;
+}
+.crate-product {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 58cqw;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateZ(calc(var(--deep) * -0.52));
+  filter: drop-shadow(-1cqw 0.8cqw 1.4cqw rgb(5 13 28 / 0.45));
+  transition: transform 0.7s var(--ease-soft);
+}
+/* Lit up: with a mouse or the keyboard, or in the middle of a touch screen */
+.crate-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 65% at 50% 30%, rgb(255 255 255 / 0.45), transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.crate-stage:hover,
+.crate-item:has(:focus-visible) .crate-stage {
+  & .crate-back::after {
+    opacity: 1;
+  }
+  & .crate-product {
+    transform: translateZ(calc(var(--deep) * 0.3)) translateY(-2.5cqw);
+  }
+  & .crate-floor::after {
+    translate: 0 34%;
+    scale: 1.12;
+    opacity: 0.8;
+  }
+}
+@media (hover: none) {
+  .crate-item[data-middle] .crate-stage {
+    --ry: 0deg;
+    --rx: -12deg;
+    & .crate-back::after {
+      opacity: 1;
+    }
+    & .crate-product {
+      transform: translateZ(calc(var(--deep) * 0.3)) translateY(-2.5cqw);
+    }
+    & .crate-floor::after {
+      translate: 0 34%;
+      scale: 1.12;
+      opacity: 0.8;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crate[data-state='wait'] .crate-box {
+    opacity: 0;
+  }
+  .crate[data-state='seen'] {
+    & .crate-box {
+      animation: crate-in 1.2s var(--ease-soft) backwards;
+    }
+    & .crate-product {
+      animation: crate-stand 0.85s 0.4s cubic-bezier(0.3, 0.9, 0.4, 1) backwards;
+    }
+  }
+}
+@keyframes crate-in {
+  from {
+    transform: translateZ(-30cqw) rotateX(-9deg) rotateY(calc(var(--base) * -4.5));
+  }
+}
+@keyframes crate-stand {
+  from {
+    opacity: 0;
+    transform: translateZ(calc(var(--deep) * -0.52)) translateY(-26cqw);
+  }
+  70% {
+    transform: translateZ(calc(var(--deep) * -0.52)) translateY(1cqw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crate-box,
+  .crate-product,
+  .crate-back::after,
+  .crate-floor::after {
+    transition: none;
+  }
+}

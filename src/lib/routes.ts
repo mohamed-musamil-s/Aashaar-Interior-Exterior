@@ -1,13 +1,13 @@
 /**
- * The parent address of every page: /v3, /v3/about and so on. It is also the name of the folder in src/app.
+ * The parent address of every page: /v4, /v4/about and so on. It is also the name of the folder in src/app.
  * The previous design stays at /v2.
  */
-export const PARENT = '/v3'
+export const PARENT = '/v4'
 const PREVIOUS = '/v2'
 
 const at = (parent: string) => (path: string) => parent + path.replace(/^\/(?=#|$)/, '')
 
-/** The full address of a page, with or without a section: to('/contact#quote') is /v3/contact#quote. */
+/** The full address of a page, with or without a section: to('/contact#quote') is /v4/contact#quote. */
 export const to = at(PARENT)
 
 /** The same for the previous design. */

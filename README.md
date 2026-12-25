@@ -15,26 +15,33 @@ Needs Node 20.9 or newer (22.18 for `npm run build:pages`).
 
 The site has two designs that share the same wording, photos and form rules:
 
-- **`/v3`** is the current one: Home, `/v3/about`, `/v3/works`, `/v3/services`, a page for each of the six services, and `/v3/contact`. Addresses without a version, and those of the previous website, forward here. Write links as `to('/contact#quote')`.
+- **`/v4`** is the current one: Home, `/v4/about`, `/v4/works`, `/v4/services`, a page for each of the six services, and `/v4/contact`. Addresses without a version, and those of the previous website, forward here. Write links as `to('/contact#quote')`.
 - **`/v2`** is the previous one, kept for comparison and hidden from search engines. Write links as `page('/contact#quote')`.
 
 Each has its own root layout and stylesheet, so a change to one never affects the other.
 
-## The current design (/v3)
+## The current design (/v4)
 
-| To change                                  | Open                                                                              |
-| ------------------------------------------ | --------------------------------------------------------------------------------- |
-| Pages                                      | `src/app/v3` (the six service pages share `src/v3/pages/ServicePage.tsx`)         |
-| What each service page shows               | `src/v3/service-pages.ts`                                                         |
-| Sections, forms, header and footer         | `src/v3/sections`, `src/v3/form`, `src/v3/layout`                                 |
-| Colours, type sizes, spacing, animations   | `src/v3/v3.css`                                                                   |
-| The hero room and its five services        | `src/v3/motion/hero` (cut-outs and wallpapers are made by `scripts/cut-room.mjs`) |
-| The 3D house that is finished by scrolling | `src/v3/motion/house/scene.ts`                                                    |
-| The door beside the contact form           | `src/v3/motion/door/scene.ts`                                                     |
-| The parent address                         | `PARENT` in `src/lib/routes.ts`, and rename the folder `src/app/v3` to match      |
-| The "page not found" page                  | `src/v3/pages/NotFound.tsx`                                                       |
+| To change                                     | Open                                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| Pages                                         | `src/app/v4` (the six service pages share `src/v4/pages/ServicePage.tsx`)         |
+| What each service page shows                  | `src/v4/service-pages.ts`                                                         |
+| Sections, forms, header and footer            | `src/v4/sections`, `src/v4/form`, `src/v4/layout`                                 |
+| Colours, type sizes, spacing, animations      | `src/v4/v4.css`                                                                   |
+| The hero room and its five services           | `src/v4/motion/hero` (cut-outs and wallpapers are made by `scripts/cut-room.mjs`) |
+| The 3D house that is finished by scrolling    | `src/v4/motion/house/scene.ts`                                                    |
+| The can of paint beside the contact form      | `src/v4/motion/can/scene.ts`                                                      |
+| Why choose us: security, quality, efficiency  | `src/v4/motion/CutWords.tsx`                                                      |
+| The newsletter envelope                       | `src/v4/layout/Subscribe.tsx`                                                     |
+| The product boxes                             | `src/v4/motion/ProductBox.tsx`                                                    |
+| The splash screen                             | `src/components/brand/Intro.tsx`, switched on by `src/lib/splash.ts`              |
+| The deck of shade cards (About, our promises) | `src/v4/motion/FanDeck.tsx`                                                       |
+| The taped questions                           | `src/v4/ui/TapedQuestions.tsx`                                                    |
+| The town that a roller paints                 | `src/v4/motion/GrowingPlots.tsx`                                                  |
+| The parent address                            | `PARENT` in `src/lib/routes.ts`, and rename the folder `src/app/v4` to match      |
+| The "page not found" page                     | `src/v4/pages/NotFound.tsx`                                                       |
 
-Use `useStill()` from `src/v3/motion/use-still.ts`, not Motion's `useReducedMotion`, to check for reduced motion.
+Use `useStill()` from `src/v4/motion/use-still.ts`, not Motion's `useReducedMotion`, to check for reduced motion.
 
 ## Where things are
 
@@ -67,8 +74,8 @@ CSS note: do not combine `translate:` with `transform:` in one rule. The build's
 
 Decided on 24 December 2026: both forms check the details, then visitors send them from their own apps. Nothing is stored on the site.
 
-- Quote form: WhatsApp or email (`src/v3/form/LetterForm.tsx` and `QuoteForm.tsx`; `/v2`: `src/components/contact/EnquiryForm.tsx`)
-- Feedback form on the About page: WhatsApp or email (`src/v3/form/FeedbackForm.tsx`; `/v2`: `src/components/about/FeedbackForm.tsx`)
+- Quote form: WhatsApp or email (`src/v4/form/LetterForm.tsx` and `QuoteForm.tsx`; `/v2`: `src/components/contact/EnquiryForm.tsx`)
+- Feedback form on the About page: WhatsApp or email (`src/v4/form/FeedbackForm.tsx`; `/v2`: `src/components/about/FeedbackForm.tsx`)
 - Newsletter: email (`src/components/layout/NewsletterForm.tsx`)
 
 ## Still to decide

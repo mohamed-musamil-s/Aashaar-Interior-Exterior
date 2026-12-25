@@ -40,7 +40,7 @@ await Promise.all(
   }),
 )
 
-// The build writes both works.html and a works folder, so /v3/works/ needs the page too
+// The build writes both works.html and a works folder, so /v4/works/ needs the page too
 await Promise.all(
   [...ALL_PAGES().map(to), ...PAGES.map(page)].map((path) => copyFile(`out${path}.html`, `out${path}/index.html`)),
 )

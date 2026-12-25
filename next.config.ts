@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
         // Not permanent: browsers would remember it even after the parent address changes
         ...ALL_PAGES().map((path) => ({ source: path, destination: to(path), permanent: false })),
         ...Object.entries(MOVED).map(([source, path]) => ({ source, destination: to(path), permanent: false })),
+        // The current design was at /v3 while it was being made
+        { source: '/v3/:path*', destination: to('/:path*'), permanent: false },
       ],
 }
 

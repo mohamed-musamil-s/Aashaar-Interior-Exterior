@@ -135,7 +135,7 @@ export const visionMission = [
   },
 ]
 
-type Reason = { t: string; before?: ImageName; img: ImageName; alt: string; lead: string; points: [string, string][] }
+export type Reason = { t: string; before?: ImageName; img: ImageName; alt: string; lead: string; points: [string, string][] }
 
 export const why: Reason[] = [
   {
@@ -177,7 +177,7 @@ export const why: Reason[] = [
     t: 'Efficiency',
     img: 'water-crew',
     alt: 'Two workers coating a roof together',
-    lead: 'A painting service’s productivity depends on the complexity and scope of the job, the painter’s expertise, and the materials and equipment used.',
+    lead: 'A painting service’s productivity depends on the complexity and scope of the job, the painter’s expertise and experience, and the materials and equipment used.',
     points: [
       [
         'Training',

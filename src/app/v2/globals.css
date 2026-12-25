@@ -9,9 +9,9 @@
 @import '../../styles/motion.css' layer(components);
 @import '../../styles/responsive.css' layer(components);
 
-/* The current design has its own styles in src/v3 */
-@source not '../../v3';
-@source not '../v3';
+/* The current design has its own styles in src/v4 */
+@source not '../../v4';
+@source not '../v4';
 @source not '../global-not-found.tsx';
 
 /* Design tokens, taken from the logo. They also power utilities such as bg-ink, text-amber and p-side. */
