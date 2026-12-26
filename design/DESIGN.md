@@ -1,6 +1,6 @@
 # Aashaar website redesign
 
-> Approved on 24 December 2026 and built in Next.js at the project root. See `README.md`.
+> Approved on 24 December 2026 and built in Next.js at the project root. See `docs/DEVELOPMENT.md`.
 
 Preview: `design/preview/` (four working pages). Text lives in `content.mjs`, page structure in `build.mjs`.
 After changing either, run `node design/preview/build.mjs`.
