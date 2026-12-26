@@ -9,7 +9,7 @@ import { Photo } from '@/components/ui/Photo'
 import { whenIdle } from '@/lib/when-idle'
 import { nav, serviceSections, site } from '@/content/site'
 
-/** Tablet and phone menu: a card that unrolls below the bar, with photo shortcuts to each service. */
+/** Tablet and phone menu: a white sheet that rolls down over the page, with photo shortcuts to each service. */
 export function MobileMenu({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
   const [photos, setPhotos] = useState(false)
@@ -22,8 +22,9 @@ export function MobileMenu({ path }: { path: string }) {
 
   useEffect(() => {
     if (!open) return
-    // The card starts lower while the offer ribbon is on screen, so its height limit is measured
-    card.current!.style.setProperty('--top', `${toggle.current!.getBoundingClientRect().bottom + 16}px`)
+    // The sheet starts lower while the offer ribbon is on screen, so its height is measured
+    const bar = toggle.current!.closest('.bar-in')!.getBoundingClientRect()
+    card.current!.style.setProperty('--top', `${bar.bottom}px`)
     const behind = document.querySelectorAll<HTMLElement>('#main, .foot, .brand, body > aside')
     behind.forEach((el) => (el.inert = true))
     document.body.style.overflow = 'hidden'
@@ -57,12 +58,10 @@ export function MobileMenu({ path }: { path: string }) {
         </i>
       </button>
 
-      <div className="m-scrim" onClick={close} />
       <div ref={card} id="menu" className="m-card" inert={!open} onClick={(e) => (e.target as Element).closest('a') && close()}>
         <nav aria-label="Mobile">
-          {nav.map(({ label, href, icon }) => (
+          {nav.map(({ label, href }) => (
             <Link key={href} href={href} aria-current={isOpen(href, path) ? 'page' : undefined}>
-              <Icon name={icon} />
               <span>{label}</span>
               <Icon name="arrow" />
             </Link>

@@ -1,0 +1,568 @@
+/* Offer ribbon */
+.offer {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  flex-wrap: wrap;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 0.4375rem 1rem;
+  font-weight: 500;
+}
+.offer b {
+  background: var(--color-amber);
+  color: var(--color-ink);
+  border-radius: 99px;
+  padding: 1px 0.875rem;
+  font-weight: 600;
+}
+.offer u {
+  color: var(--color-amber);
+}
+
+/*
+ * Menu bar (Header.tsx): one white card, so the logo sits on it as it was drawn. It takes no room of its own, and pages
+ * start underneath it. `data-low` is set once the page has scrolled.
+ */
+.bar {
+  --bar: 5rem;
+  --logo: 3.75rem;
+  --wide: 90rem;
+  --gap: 1rem; /* above the card */
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 0;
+  padding-inline: var(--spacing-side);
+}
+.bar[data-low] {
+  --bar: 4.25rem;
+  --logo: 3.125rem;
+  --wide: 72rem;
+  --gap: 0.75rem;
+}
+.bar-in {
+  position: relative;
+  top: var(--gap);
+  display: flex;
+  align-items: center;
+  max-width: calc(var(--wide) - 2 * var(--spacing-side));
+  height: var(--bar);
+  margin-inline: auto;
+  padding-inline: 1.5rem 0.75rem;
+  color: var(--color-ink);
+  isolation: isolate;
+  transition:
+    top 0.6s var(--ease-paint),
+    max-width 0.6s var(--ease-paint),
+    height 0.6s var(--ease-paint);
+  /* The card. It grows by the height of the services panel while that is open. */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: calc(100% + var(--panel, 0px));
+    background: #fff;
+    border-radius: 1.375rem;
+    box-shadow:
+      0 0 0 1px rgb(17 40 75/0.05),
+      0 1.25rem 3rem -1.5rem rgb(17 40 75/0.35);
+    transition: height 0.55s var(--ease-paint);
+  }
+}
+.brand {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+}
+.nav-logo {
+  height: var(--logo);
+  width: auto;
+  aspect-ratio: 442/366;
+  transition: height 0.6s var(--ease-paint);
+}
+
+/* Links: plain text on the white card. The page that is open is blue, and a word rolls into blue when pointed at. */
+.main-nav {
+  align-self: stretch;
+  display: flex;
+  font-weight: 500;
+  .roll::after {
+    content: attr(data-text) / ''; /* not read out a second time */
+    color: var(--color-blue);
+  }
+}
+.main-nav > a,
+.has-sub > a {
+  display: flex;
+  align-items: center;
+  padding-inline: 1.25rem;
+  transition: color 0.3s;
+}
+.main-nav a[aria-current],
+.has-sub[data-open] > :is(a, button) {
+  color: var(--color-blue);
+}
+@media (hover: hover) {
+  .has-sub:hover > button {
+    color: var(--color-blue);
+  }
+  :is(.main-nav > a:hover, .has-sub:hover > a) .roll {
+    > span {
+      transform: translateY(-105%);
+    }
+    &::after {
+      transform: none;
+    }
+  }
+}
+.main-nav :focus-visible,
+.sub :focus-visible {
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}
+.has-sub {
+  display: flex;
+  > a {
+    padding-right: 0.25rem;
+  }
+  > button {
+    width: 2.5rem;
+    padding-right: 0.5rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  > button svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.5s var(--ease-paint);
+  }
+  &[data-open] > button svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* Services: five photos in a row. They come into view as the card opens, one just after the other. */
+.sub {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  padding: 0.5rem 1.25rem 1.25rem;
+  visibility: hidden;
+  clip-path: inset(0 0 100%);
+  transition:
+    clip-path 0.55s var(--ease-paint),
+    visibility 0s 0.55s;
+  li {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition:
+      opacity 0.25s,
+      transform 0s 0.55s;
+  }
+  a {
+    display: block;
+    border-radius: 0.875rem;
+  }
+  :focus-visible {
+    outline-offset: 2px;
+    border-radius: 0.875rem;
+  }
+  i {
+    display: block;
+    aspect-ratio: 1.45;
+    overflow: hidden;
+    border-radius: 0.875rem;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-paint);
+  }
+  span {
+    display: block;
+    padding: 0.625rem 0.25rem 0.125rem;
+    line-height: 1.35;
+    transition: color 0.3s;
+  }
+}
+@media (hover: hover) {
+  .sub a:hover img {
+    transform: scale(1.07);
+  }
+  .sub a:hover span {
+    color: var(--color-blue);
+  }
+}
+.has-sub[data-open],
+html:not(.js) .has-sub:is(:hover, :focus-within) {
+  .sub {
+    visibility: visible;
+    clip-path: inset(0);
+    transition:
+      clip-path 0.55s var(--ease-paint),
+      visibility 0s;
+  }
+  li {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.45s calc(0.06s + var(--n, 0) * 0.045s),
+      transform 0.7s var(--ease-paint) calc(0.06s + var(--n, 0) * 0.045s);
+  }
+}
+.sub li:nth-child(2) {
+  --n: 1;
+}
+.sub li:nth-child(3) {
+  --n: 2;
+}
+.sub li:nth-child(4) {
+  --n: 3;
+}
+.sub li:nth-child(5) {
+  --n: 4;
+}
+/* Without scripts the card cannot grow, so the panel is a card of its own */
+html:not(.js) .sub {
+  background: #fff;
+  border-radius: 1.375rem;
+}
+.m-nav {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .bar-in {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    > * {
+      justify-self: start;
+    }
+    > .btn {
+      justify-self: end;
+    }
+  }
+}
+
+/* The links and the button settle in after the splash screen, or as the first page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .js .main-nav > *,
+  .js .bar-in > .btn {
+    animation: nav-in 0.7s var(--ease-paint) backwards;
+  }
+  .main-nav > :nth-child(2) {
+    animation-delay: 0.05s !important;
+  }
+  .main-nav > :nth-child(3) {
+    animation-delay: 0.1s !important;
+  }
+  .main-nav > :nth-child(4) {
+    animation-delay: 0.15s !important;
+  }
+  .main-nav > :nth-child(5) {
+    animation-delay: 0.2s !important;
+  }
+  .js .bar-in > .btn {
+    animation-delay: 0.25s;
+  }
+  .intro-on:not(.opening) :is(.main-nav > *, .bar-in > .btn) {
+    animation-play-state: paused;
+  }
+  @keyframes nav-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+
+/* Tablets and phones: the bar runs from edge to edge, and the menu is a white sheet below it */
+@media (max-width: 1000px) {
+  .bar,
+  .bar[data-low] {
+    --bar: 3.875rem;
+    --logo: 2.625rem;
+    --gap: 0rem;
+    padding: 0;
+  }
+  .bar-in {
+    max-width: none;
+    gap: 0.5rem;
+    padding-inline: var(--spacing-side);
+    &::before {
+      border-radius: 0;
+      box-shadow: 0 1px 0 var(--color-line);
+      transition: box-shadow 0.5s;
+    }
+  }
+  .bar[data-low] .bar-in::before {
+    box-shadow:
+      0 1px 0 var(--color-line),
+      0 0.75rem 1.75rem -1rem rgb(17 40 75/0.3);
+  }
+  .main-nav {
+    display: none;
+  }
+  .bar-in > .btn {
+    margin-left: auto;
+    padding: 0.1875rem 0.1875rem 0.1875rem 1.25rem;
+  }
+  .m-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .m-call,
+  .m-toggle {
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    color: var(--color-blue);
+    cursor: pointer;
+  }
+  .m-call svg {
+    width: 1.375rem;
+  }
+  .m-toggle i {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .m-toggle b {
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-ink);
+    transition: transform 0.5s var(--ease-paint);
+  }
+  [data-open] .m-toggle b:first-child {
+    transform: translateY(0.25rem) rotate(45deg);
+  }
+  [data-open] .m-toggle b:last-child {
+    transform: translateY(-0.25rem) rotate(-45deg);
+  }
+
+  .m-card {
+    position: absolute;
+    z-index: -2; /* rolls out from behind the bar */
+    inset: calc(100% - 1px) 0 auto; /* no gap where a screen rounds the height of the bar */
+    height: calc(100dvh - var(--top, 6rem) + 1px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    padding: 1.25rem var(--spacing-side) 0;
+    visibility: hidden;
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path 0.5s var(--ease-paint),
+      visibility 0s 0.5s;
+  }
+  [data-open] .m-card {
+    visibility: visible;
+    clip-path: inset(0);
+    transition:
+      clip-path 0.65s var(--ease-paint),
+      visibility 0s;
+  }
+  .m-card nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.5rem;
+    color: var(--color-ink);
+    font-size: clamp(1.4rem, 4svh, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.5;
+  }
+  .m-card nav svg {
+    width: 1.375rem;
+    color: var(--color-blue);
+  }
+  .m-card nav [aria-current] {
+    color: var(--color-blue);
+  }
+  /* The names, the photos and the button arrive one after the other */
+  .m-card :is(nav a, .m-services),
+  .m-actions {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  [data-open] :is(.m-card nav a, .m-services, .m-actions) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.45s calc(0.08s + var(--n, 0) * 0.05s),
+      transform 0.7s var(--ease-paint) calc(0.08s + var(--n, 0) * 0.05s);
+  }
+  .m-card nav a:nth-child(2) {
+    --n: 1;
+  }
+  .m-card nav a:nth-child(3) {
+    --n: 2;
+  }
+  .m-card nav a:nth-child(4) {
+    --n: 3;
+  }
+  .m-card nav a:nth-child(5) {
+    --n: 4;
+  }
+  .m-services {
+    --n: 5;
+  }
+  .m-actions {
+    --n: 6;
+  }
+  .m-services h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+  .m-services > div {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--spacing-side) * -1);
+    padding-inline: var(--spacing-side);
+    scroll-padding-inline: var(--spacing-side);
+  }
+  .m-services a {
+    flex: 0 0 9rem;
+    scroll-snap-align: start;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .m-services :is(img, a > i) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.45;
+    object-fit: cover;
+    border-radius: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  /* Stays in view while the rest of a tall menu scrolls */
+  .m-actions {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: 0.25rem;
+    margin: auto calc(var(--spacing-side) * -1) 0;
+    padding: 0.75rem var(--spacing-side);
+    background: #fff;
+  }
+  .m-actions .btn {
+    justify-content: space-between;
+  }
+  .m-actions a:not(.btn) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .m-actions a:not(.btn) svg {
+    width: 1.25rem;
+    color: var(--color-blue);
+  }
+}
+/* Tablets and phones held sideways: names on the left, service photos on the right */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .m-card {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    grid-template-rows: 1fr auto;
+    gap: 1.5rem 2.5rem;
+    padding-top: 2rem;
+  }
+  .m-services > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1rem;
+    margin: 0;
+    padding: 0;
+  }
+  .m-services a:first-child {
+    grid-column: 1/-1;
+  }
+  .m-services a:first-child :is(img, i) {
+    aspect-ratio: 2.1;
+  }
+  .m-card nav a {
+    font-size: clamp(1.4rem, 4svh, 2.4rem);
+  }
+  .m-actions {
+    grid-column: 1/-1;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-line);
+  }
+}
+@media (max-width: 640px) {
+  .bar-in > .btn {
+    display: none;
+  }
+  .m-nav {
+    margin-left: auto;
+  }
+}
+/* Phones held sideways: the names in one row, the services in the next */
+@media (min-width: 641px) and (max-width: 1000px) and (max-height: 480px) {
+  .m-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  .m-card nav {
+    display: flex;
+    justify-content: space-between;
+  }
+  .m-card nav a {
+    font-size: 1.2rem;
+  }
+  .m-card nav svg,
+  .m-services h2 {
+    display: none;
+  }
+  .m-services > div {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .m-services a:first-child {
+    grid-column: auto;
+  }
+  .m-services :is(img, a > i),
+  .m-services a:first-child :is(img, i) {
+    aspect-ratio: 2;
+  }
+  .m-actions {
+    padding-block: 0.5rem;
+  }
+}

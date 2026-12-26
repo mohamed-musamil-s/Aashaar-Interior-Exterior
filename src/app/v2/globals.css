@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../../styles/base.css' layer(base);
 @import '../../styles/ui.css' layer(components);
+@import '../../styles/navbar.css' layer(components);
 @import '../../styles/layout.css' layer(components);
 @import '../../styles/home.css' layer(components);
 @import '../../styles/scenes.css' layer(components);
